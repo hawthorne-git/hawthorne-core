@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict qa1ZIWphhj1tJRSj5BZHG2P3lch1rFwa7gxSL88a7H2ls6Zt0Jg7foZLm3OU90s
+\restrict e358U1khGQDx8lwR4woEzwH9vVUPjfUZTzJ2UpBVE9ElwaICiq0LVuzthUuuxi3
 
 -- Dumped from database version 18.4 (Debian 18.4-1.pgdg12+1)
 -- Dumped by pg_dump version 18.4
@@ -1547,6 +1547,7 @@ CREATE TABLE public.thread_lines (
     finish text,
     ticket_nbr smallint,
     oeko_tex_certified boolean DEFAULT false NOT NULL,
+    longarm_bobbin_thread_line_id bigint,
     CONSTRAINT thread_lines_ck_fiber_variety CHECK ((btrim(fiber_variety) <> ''::text)),
     CONSTRAINT thread_lines_ck_fineness CHECK ((btrim(fineness) <> ''::text)),
     CONSTRAINT thread_lines_ck_finish CHECK ((btrim(finish) <> ''::text)),
@@ -1715,6 +1716,13 @@ COMMENT ON COLUMN public.thread_lines.ticket_nbr IS 'the ticket number the brand
 --
 
 COMMENT ON COLUMN public.thread_lines.oeko_tex_certified IS 'whether the brand certifies this line to OEKO-TEX® (tested free of harmful substances, ex: Mettler Metrosene, STANDARD 100); set only once the brand names the line, not from a brand-wide claim';
+
+
+--
+-- Name: COLUMN thread_lines.longarm_bobbin_thread_line_id; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.thread_lines.longarm_bobbin_thread_line_id IS 'the line the brand recommends in the bobbin with this one on a longarm machine, when it differs from or adds to bobbin_thread_line_id; may be itself or another brand''s line, null when none';
 
 
 --
@@ -2775,6 +2783,13 @@ CREATE INDEX thread_lines_idx_bobbin_thread_line_id ON public.thread_lines USING
 
 
 --
+-- Name: thread_lines_idx_longarm_bobbin_thread_line_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX thread_lines_idx_longarm_bobbin_thread_line_id ON public.thread_lines USING btree (longarm_bobbin_thread_line_id);
+
+
+--
 -- Name: thread_lines_uk_supplier_id_handle; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -3170,6 +3185,14 @@ ALTER TABLE ONLY public.thread_lines
 
 
 --
+-- Name: thread_lines thread_lines_longarm_bobbin_thread_lines_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.thread_lines
+    ADD CONSTRAINT thread_lines_longarm_bobbin_thread_lines_fk FOREIGN KEY (longarm_bobbin_thread_line_id) REFERENCES public.thread_lines(thread_line_id);
+
+
+--
 -- Name: thread_lines thread_lines_suppliers_supplier_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3229,5 +3252,5 @@ ALTER TABLE ONLY public.user_sites
 -- PostgreSQL database dump complete
 --
 
-\unrestrict qa1ZIWphhj1tJRSj5BZHG2P3lch1rFwa7gxSL88a7H2ls6Zt0Jg7foZLm3OU90s
+\unrestrict e358U1khGQDx8lwR4woEzwH9vVUPjfUZTzJ2UpBVE9ElwaICiq0LVuzthUuuxi3
 
