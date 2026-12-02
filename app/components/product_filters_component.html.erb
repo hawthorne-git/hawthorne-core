@@ -26,8 +26,8 @@
       <% search_details.each do |detail, related| %>
         <span class='product-search__detail' title='<%= related %>'><%= detail %></span>
       <% end %>
-      <%# clears the search only, keeping the filters and sort %>
-      <%= link_to 'Clear search', listing_path(search: nil, keywords: [], sku: nil), class: 'product-filters__clear' %>
+      <%# clears the search and the filters it picked (and any others), keeping the sort %>
+      <%= link_to 'Clear search', cleared_path, class: 'product-filters__clear' %>
       <% if @filter.partial_keyword_match? %>
         <%# few or no products matched every word, so ones matching some of them are shown too, best matches first %>
         <span class='product-search__partial'>
@@ -122,6 +122,50 @@
       </details>
     <% end %>
 
+    <%# fiber, from the thread's line (ex: thread) %>
+    <% if @filter.fiber_filter? %>
+      <details class='product-filters__dropdown'>
+        <summary class='product-filters__chip<%= ' product-filters__chip--active' if @filter.selected_fibers.any? %>'>
+          <%= label('Fiber', @filter.selected_fibers) %>
+          <svg class='product-filters__chevron' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+            <path d='M5 8l5 5 5-5' />
+          </svg>
+        </summary>
+        <div class='product-filters__panel'>
+          <% @filter.fiber_options.each do |fiber, text, count| %>
+            <label class='product-filters__option'>
+              <input type='checkbox' name='fiber[]' value='<%= fiber %>'<%= ' checked' if @filter.selected_fibers.include?(fiber) %>>
+              <span><%= text %></span>
+              <span class='product-filters__count'><%= count %></span>
+            </label>
+          <% end %>
+          <button type='submit' class='product-filters__apply'>Apply</button>
+        </div>
+      </details>
+    <% end %>
+
+    <%# thickness, by the thread's line's tex (see ProductFilter::THICKNESSES) %>
+    <% if @filter.thickness_filter? %>
+      <details class='product-filters__dropdown'>
+        <summary class='product-filters__chip<%= ' product-filters__chip--active' if @filter.selected_thicknesses.any? %>'>
+          <%= label('Thickness', @filter.selected_thicknesses) %>
+          <svg class='product-filters__chevron' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+            <path d='M5 8l5 5 5-5' />
+          </svg>
+        </summary>
+        <div class='product-filters__panel'>
+          <% @filter.thickness_options.each do |thickness, text, count| %>
+            <label class='product-filters__option'>
+              <input type='checkbox' name='thickness[]' value='<%= thickness %>'<%= ' checked' if @filter.selected_thicknesses.include?(thickness) %>>
+              <span><%= text %></span>
+              <span class='product-filters__count'><%= count %></span>
+            </label>
+          <% end %>
+          <button type='submit' class='product-filters__apply'>Apply</button>
+        </div>
+      </details>
+    <% end %>
+
     <details class='product-filters__dropdown'>
       <summary class='product-filters__chip<%= ' product-filters__chip--active' if @filter.selected_supplier_tokens.any? %>'>
         <%= label('Supplier', @filter.selected_supplier_tokens) %>
@@ -132,14 +176,12 @@
       <div class='product-filters__panel'>
         <% @filter.supplier_options.each do |supplier, count| %>
           <label class='product-filters__option'>
-            <input type='checkbox' name='supplier[]' value='<%= supplier.token %>'<%= ' data-filter-single' if @filter.single_supplier? %><%= ' checked' if @filter.selected_supplier_tokens.include?(supplier.token) %>>
+            <input type='checkbox' name='supplier[]' value='<%= supplier.token %>'<%= ' checked' if @filter.selected_supplier_tokens.include?(supplier.token) %>>
             <span><%= supplier.handle %></span>
             <span class='product-filters__count'><%= count %></span>
           </label>
         <% end %>
-        <% unless @filter.single_supplier? %>
-          <button type='submit' class='product-filters__apply'>Apply</button>
-        <% end %>
+        <button type='submit' class='product-filters__apply'>Apply</button>
       </div>
     </details>
 
@@ -155,10 +197,8 @@
         <div class='product-filters__panel'>
           <% @filter.thread_line_options.each do |supplier, lines| %>
             <div class='product-filters__group' role='group' aria-label='<%= supplier.handle %>'>
-              <%# the supplier's name tells its lines apart from another's; with one supplier at a time it's left out %>
-              <% unless @filter.single_supplier? %>
-                <p class='product-filters__group-heading'><%= supplier.handle %></p>
-              <% end %>
+              <%# the supplier's name tells its lines apart from another's %>
+              <p class='product-filters__group-heading'><%= supplier.handle %></p>
               <% lines.each do |line, count| %>
                 <label class='product-filters__option'>
                   <input type='checkbox' name='line[]' value='<%= line.id %>'<%= ' checked' if @filter.selected_thread_line_ids.include?(line.id.to_s) %>>
@@ -257,8 +297,9 @@
       <%= hidden_fields(:stock) %>
     <% end %>
 
+    <%# clears every filter and the search, keeping the sort %>
     <% if @filter.any_selected? %>
-      <%= link_to 'Clear all', listing_path(type: [], size: [], min_width: nil, max_width: nil, min_length: nil, max_length: nil, difficulty: [], supplier: [], line: [], package: [], price: [], min_price: nil, max_price: nil, sale: nil, stock: []), class: 'product-filters__clear' %>
+      <%= link_to 'Clear all', cleared_path, class: 'product-filters__clear' %>
     <% end %>
   </div>
 
@@ -354,6 +395,42 @@
         </details>
       <% end %>
 
+      <%# fiber, from the thread's line (ex: thread) %>
+      <% if @filter.fiber_filter? %>
+        <details class='filter-drawer__section' open>
+          <summary>
+            Fiber
+            <svg class='product-filters__chevron' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+              <path d='M5 8l5 5 5-5' />
+            </svg>
+          </summary>
+          <% @filter.fibers.each do |fiber| %>
+            <label class='product-filters__option'>
+              <input type='checkbox' name='fiber[]' value='<%= fiber %>'<%= ' checked' if @filter.selected_fibers.include?(fiber) %>>
+              <span><%= @filter.fiber_label(fiber) %></span>
+            </label>
+          <% end %>
+        </details>
+      <% end %>
+
+      <%# thickness, by the thread's line's tex (see ProductFilter::THICKNESSES) %>
+      <% if @filter.thickness_filter? %>
+        <details class='filter-drawer__section' open>
+          <summary>
+            Thickness
+            <svg class='product-filters__chevron' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+              <path d='M5 8l5 5 5-5' />
+            </svg>
+          </summary>
+          <% @filter.thicknesses.each do |key| %>
+            <label class='product-filters__option'>
+              <input type='checkbox' name='thickness[]' value='<%= key %>'<%= ' checked' if @filter.selected_thicknesses.include?(key) %>>
+              <span><%= ProductFilter::THICKNESSES[key].first %></span>
+            </label>
+          <% end %>
+        </details>
+      <% end %>
+
       <details class='filter-drawer__section' open>
         <summary>
           Supplier
@@ -363,7 +440,7 @@
         </summary>
         <% @filter.suppliers.each do |supplier| %>
           <label class='product-filters__option'>
-            <input type='checkbox' name='supplier[]' value='<%= supplier.token %>'<%= ' data-filter-single' if @filter.single_supplier? %><%= ' checked' if @filter.selected_supplier_tokens.include?(supplier.token) %>>
+            <input type='checkbox' name='supplier[]' value='<%= supplier.token %>'<%= ' checked' if @filter.selected_supplier_tokens.include?(supplier.token) %>>
             <span><%= supplier.handle %></span>
           </label>
         <% end %>
@@ -380,10 +457,8 @@
           </summary>
           <% @filter.thread_line_groups.each do |supplier, lines| %>
             <div class='product-filters__group' role='group' aria-label='<%= supplier.handle %>' data-filter-when-supplier='<%= supplier.token %>'<%= ' hidden' unless @filter.selected_supplier_tokens.include?(supplier.token) %>>
-              <%# the supplier's name tells its lines apart from another's; with one supplier at a time it's left out %>
-              <% unless @filter.single_supplier? %>
-                <p class='product-filters__group-heading'><%= supplier.handle %></p>
-              <% end %>
+              <%# the supplier's name tells its lines apart from another's %>
+              <p class='product-filters__group-heading'><%= supplier.handle %></p>
               <% lines.each do |line| %>
                 <label class='product-filters__option'>
                   <input type='checkbox' name='line[]' value='<%= line.id %>'<%= ' checked' if @filter.selected_thread_line_ids.include?(line.id.to_s) %>>
@@ -482,8 +557,9 @@
   // - a supplier's thread lines in the drawer (data-filter-when-supplier) show only while that supplier is checked, and
   //   are cleared when they hide; the thread line section (data-filter-thread-lines) shows while any of them do.
   //   likewise a line's packages (data-filter-when-line) and the package section (data-filter-packages), whose line
-  //   names (data-filter-group-heading) show while more than one line's packages do. a checked package narrows only
-  //   its own line (as ProductFilter#package_match? does)
+  //   names (data-filter-group-heading) show while more than one line's packages do. a checked line narrows only its
+  //   own supplier, and a checked package only its own line (as ProductFilter#thread_line_match? and
+  //   #package_match? do)
   // - the price filter is price ranges or a custom min / max price (data-filter-custom-price), not both: checking a
   //   range clears the custom price, and typing a custom price unchecks the ranges. likewise the quilt size filter is
   //   quilt sizes or a custom min / max width and length (data-filter-custom-size). empty boxes aren't submitted,
@@ -603,6 +679,10 @@
         section.hidden = shown === 0;
         section.querySelectorAll('[data-filter-group-heading]').forEach((heading) => { heading.hidden = shown < 2; });
       });
+      // the suppliers with a line checked: only those are narrowed by line
+      const lineSuppliers = [...form.querySelectorAll('[data-filter-when-supplier]')]
+        .filter((group) => group.querySelector('input[name="line[]"]:checked'))
+        .map((group) => group.dataset.filterWhenSupplier);
       const packages = checked('package');
       // the lines with a package checked: only those are narrowed by package
       const packageLines = [...form.querySelectorAll('[data-filter-when-line]')]
@@ -611,6 +691,8 @@
       const prices = checked('price');
       const sizes = checked('size');
       const difficulties = checked('difficulty');
+      const fibers = checked('fiber');
+      const thicknesses = checked('thickness');
       const stock = checked('stock');
       const sale = form.querySelector('input[name="sale"]')?.checked;
       // a custom min / max pair's limits (NaN when blank or not above 0), swapped when the min is over the max
@@ -635,11 +717,12 @@
         if (!custom(widthRange) && !custom(lengthRange)) return sizes.length === 0 || sizes.includes(key);
         return within(width, widthRange) && within(length, lengthRange);
       };
-      const matching = JSON.parse(form.dataset.facets).filter(([supplier, price, type, size, difficulty, amount, stocked, width, length, onSale, everyKeyword, line, linePackage]) => {
-        return (suppliers.length === 0 || suppliers.includes(supplier)) && (lines.length === 0 || lines.includes(line)) &&
+      const matching = JSON.parse(form.dataset.facets).filter(([supplier, price, type, size, difficulty, amount, stocked, width, length, onSale, everyKeyword, line, linePackage, fiber, thickness]) => {
+        return (suppliers.length === 0 || suppliers.includes(supplier)) && (!lineSuppliers.includes(supplier) || lines.includes(line)) &&
           (!packageLines.includes(line) || packages.includes(linePackage)) && priceMatch(price, amount) &&
           (types.length === 0 || types.includes(type)) && sizeMatch(size, width, length) &&
-          (difficulties.length === 0 || difficulties.includes(difficulty)) && (stock.length === 0 || stock.includes(stocked)) &&
+          (difficulties.length === 0 || difficulties.includes(difficulty)) && (fibers.length === 0 || fibers.includes(fiber)) &&
+          (thicknesses.length === 0 || thicknesses.includes(thickness)) && (stock.length === 0 || stock.includes(stocked)) &&
           (!sale || onSale);
       });
       const every = matching.filter((facet) => facet[10]).length;

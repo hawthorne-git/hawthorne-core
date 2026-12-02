@@ -1,10 +1,11 @@
 module Ai
   # writes a product's search text: the words shoppers might search to find it, as labeled lines (see KINDS for the
   # product types written for, and each one's fields), from its name, supplier, attrs, description and supplier main
-  # image's visual description (see ImageVisualDescriptionJob), and for a sample card, its pdf's summary (see
-  # DocumentSummaryJob). text only, so it's cheap to write again. it's written again only when what it's written from
-  # changes (see search_text_source_digest), or, when the model prompt updates existing ones, when another model prompt
-  # wrote it. a product whose supplier main image or sample card pdf is still waiting for its description / summary
+  # image's visual description (see ImageVisualDescriptionJob), for a sample card, its pdf's summary (see
+  # DocumentSummaryJob), and for a thread, its color, package and line (see THREAD_DETAILS). text only, so it's cheap to
+  # write again. it's written again only when what it's written from changes (see search_text_source_digest; a thread's
+  # line being edited changes it, so its threads are written again on the next run), or, when the model prompt updates
+  # existing ones, when another model prompt wrote it. a product whose supplier main image or sample card pdf is still waiting for its description / summary
   # waits too (the description / summary being written queues it, see Image and Document). the model and instructions come
   # from the default AI model prompt of its kind's prompt type; each call is logged as an AiGeneration with its cost.
   # run without a product, it writes the next products in need
@@ -14,7 +15,7 @@ module Ai
 
     # a product type whose products get search text: prompt_type (the AI prompt type whose default model prompt writes
     # it), details (what Claude is given besides the name, supplier, description and main image, in order: an attr key
-    # for a Select attr's option name, or :finished_size), fields (the answer's fields, in order, with their search
+    # for a Select attr's option name, :finished_size, or a THREAD_DETAILS key), fields (the answer's fields, in order, with their search
     # text labels; the prompt explains each field)
     Kind = Data.define(:prompt_type, :details, :fields)
 
@@ -46,7 +47,28 @@ module Ai
           'colors' => 'Colors',
           'also_known_as' => 'Also known as'
         }.freeze
+      ),
+      thread: Kind.new(
+        prompt_type: 'Product / Thread / Search Text',
+        details: [:thread_color, :thread_package, :thread_line],
+        fields: {
+          'brands' => 'Brands',
+          'product_lines' => 'Product lines',
+          'materials' => 'Materials',
+          'features' => 'Features',
+          'uses' => 'Uses',
+          'colors' => 'Colors',
+          'also_known_as' => 'Also known as'
+        }.freeze
       )
+    }.freeze
+
+    # a thread's details read through its attrs' references, by detail => the Reference attr's key (a thread_colors /
+    # thread_line_packages id); :thread_line is the package's line
+    THREAD_DETAILS = {
+      thread_color: 'thread_color',
+      thread_package: 'thread_line_package',
+      thread_line: 'thread_line_package'
     }.freeze
 
     EFFORT = :low
@@ -84,6 +106,9 @@ module Ai
 
     def perform(product_id: nil)
       @option_handles = option_handles
+      @thread_colors = ThreadColor.all.index_by(&:thread_color_id)
+      @thread_line_packages = ThreadLinePackage.includes(thread_line: { thread_line_uses: { thread_use: :parent_thread_use } })
+                                               .index_by(&:thread_line_package_id)
       svc = Services::CaludeSvc.new
       written = 0
 
@@ -212,7 +237,7 @@ module Ai
       lines = [
         ['Name', product.handle],
         ['Supplier', product.supplier&.handle],
-        *kind.details.map { |detail| detail_line(product, detail) },
+        *kind.details.flat_map { |detail| detail_lines(product, detail) },
         ['Description', product.description.to_s.squish.presence],
         ['Main image', image&.visual_description.to_s.squish.presence]
       ]
@@ -231,10 +256,68 @@ module Ai
       value.is_a?(Hash) ? [value['number'], value['name']].map { |part| part.to_s.squish }.compact_blank.join(' ') : value.to_s.squish
     end
 
-    # a detail's label and value (ex: ['Difficulty', 'Confident Beginner'])
-    def detail_line(product, detail)
-      return ['Finished size', finished_size(product)] if detail == :finished_size
-      [detail.humanize, option_label(product, detail)]
+    # a detail's labels and values (ex: [['Difficulty', 'Confident Beginner']]); a thread's line gives several
+    def detail_lines(product, detail)
+      case detail
+      when :finished_size then [['Finished size', finished_size(product)]]
+      when :thread_color then [['Color', thread_color(product)&.display_name]]
+      when :thread_package then [['Package', thread_package_text(thread_package(product))]]
+      when :thread_line then thread_line_lines(thread_package(product)&.thread_line)
+      else [[detail.humanize, option_label(product, detail)]]
+      end
+    end
+
+    # the thread's color (ex: 1100 Red Plum); nil when it isn't set
+    def thread_color(product)
+      id = product.attr_value(THREAD_DETAILS[:thread_color])
+      @thread_colors[id.to_i] if id.present?
+    end
+
+    # the thread's line package (ex: 12wt Cotton Small Spool); nil when it isn't set
+    def thread_package(product)
+      id = product.attr_value(THREAD_DETAILS[:thread_package])
+      @thread_line_packages[id.to_i] if id.present?
+    end
+
+    # the package's name and length (ex: Small Spool (50M / 54Y))
+    def thread_package_text(package)
+      return if package.nil?
+      package.length_label ? "#{package.handle} (#{package.length_label})" : package.handle
+    end
+
+    # the line's details as labeled lines (ex: ['Thread line', '12wt Cotton'], ['Weight', '12 wt']); none without a line
+    def thread_line_lines(line)
+      return [] if line.nil?
+      [
+        ['Thread line', line.handle],
+        ['Thread line description', line.description.to_s.squish.presence],
+        ['Weight', ("#{line.weight} wt" if line.weight)],
+        ['Ticket number', line.ticket_nbr],
+        ['Tex', line.tex&.to_s('F')],
+        ['Fiber', [line.fiber_variety, line.fiber&.titleize].compact.join(' ').presence],
+        ['Construction', line.construction&.titleize],
+        ['Finish', line.finish],
+        ['Ply', line.ply],
+        ['OEKO-TEX certified', ('yes' if line.oeko_tex_certified?)],
+        ['Uses', thread_line_uses_text(line)]
+      ]
+    end
+
+    # the line's active uses, by category then name, each with its rating when the brand rates it (ex: "Quilting - Hand
+    # Quilting, Sewing (rated 3 of 3)")
+    def thread_line_uses_text(line)
+      line.thread_line_uses
+          .reject { |line_use| line_use.thread_use.deleted? }
+          .sort_by { |line_use| use_sort_key(line_use.thread_use) }
+          .map { |line_use| [line_use.thread_use.display_name, ("(rated #{line_use.rating} of 3)" if line_use.rating)].compact.join(' ') }
+          .join(', ')
+          .presence
+    end
+
+    # a use's place in the list: its category's order, then its own (a category before its methods)
+    def use_sort_key(use)
+      parent = use.parent_thread_use
+      parent ? [parent.order_nbr, parent.handle, 1, use.order_nbr, use.handle] : [use.order_nbr, use.handle, 0, 0, '']
     end
 
     # the answer as labeled lines, leaving out empty fields (ex: "Themes: autumn, fall")

@@ -45,6 +45,15 @@ class ProductFiltersComponent < ViewComponent::Base
     query.empty? ? @url : "#{@url}?#{query}"
   end
 
+  # this listing's url with the search and every filter cleared, keeping only the sort (unless it's a search's own sort,
+  # ex: best match). a search's AI answer picks filters too (ex: "thick aurifil" picks a thickness and a supplier), so
+  # clearing the search clears them, and clearing the filters clears the search
+  def cleared_path
+    listing_sorts = @filter.sorts.keys - ProductFilter::SEARCH_SORTS.keys
+    sort = @filter.sort if listing_sorts.include?(@filter.sort) && @filter.sort != listing_sorts.first
+    sort ? "#{@url}?#{{ sort: }.to_query}" : @url
+  end
+
   # the given params as hidden fields, so applying a filter keeps them (ex: the search's search, keywords and sku)
   def hidden_fields(*keys)
     fields = @filter.params_with.slice(*keys).flat_map do |key, value|

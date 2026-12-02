@@ -1,5 +1,5 @@
 module Ai
-  # embeds what a product with search text means (a sewing kit or sample card: its name and search text, see
+  # embeds what a product with search text means (a sewing kit, sample card or thread: its name and search text, see
   # ProductSearchTextJob) with the embedding model of ProductEmbedding::PROMPT_TYPE's default AI model prompt, saved as
   # its ProductEmbedding. a product is embedded again only when that text changes (see product_embeddings.source_digest),
   # and every product is embedded again when the model changes (embeddings are kept per model). products are embedded

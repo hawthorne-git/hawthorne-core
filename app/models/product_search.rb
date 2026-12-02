@@ -151,6 +151,8 @@ class ProductSearch
       type: [answer['type']].compact - [ANY_TYPE],
       size: answer['sizes'],
       difficulty: answer['difficulties'],
+      fiber: answer['fibers'],
+      thickness: answer['thicknesses'],
       supplier: answer['suppliers'],
       sale: ('1' if @listing.sale && answer['on_sale']),
       stock: [answer['stock']].compact - [ANY_STOCK],
@@ -160,19 +162,16 @@ class ProductSearch
 
   # the answer's thread lines and packages (ex: Aurifil 50wt Cotton, Cone), as the listing's line[] and package[]
   # params; none without them. a package picks its line too. the thread filter shows lines only under their selected
-  # supplier, one at a time (see ProductFilter's single_supplier), so the first picked line's supplier is selected, and
-  # the other suppliers' lines and packages are left out
+  # supplier, so each picked line's supplier is selected too, with the suppliers the answer picked
   def thread_params(answer)
     lines = @filter.thread_line_groups.flat_map(&:last).select { |line| Array(answer['lines']).include?(line.id.to_s) }
     packages = @filter.package_groups.flat_map(&:last).select { |package| Array(answer['packages']).include?(package.id.to_s) }
     lines |= packages.map(&:thread_line)
     return {} if lines.empty?
 
-    supplier_id = lines.first.supplier_id
-    lines = lines.select { |line| line.supplier_id == supplier_id }
-    packages = packages.select { |package| lines.include?(package.thread_line) }
+    supplier_ids = lines.map(&:supplier_id)
     {
-      supplier: @filter.suppliers.select { |supplier| supplier.id == supplier_id }.map(&:token),
+      supplier: Array(answer['suppliers']) | @filter.suppliers.select { |supplier| supplier_ids.include?(supplier.id) }.map(&:token),
       line: lines.map { |line| line.id.to_s },
       package: packages.map { |package| package.id.to_s }
     }
@@ -354,6 +353,8 @@ class ProductSearch
       properties[:sizes] = { type: 'array', items: { type: 'string', enum: ProductFilter::QUILT_SIZES.keys } } if @filter.quilt_sizes?
       quilt_size_limits.each { |key| properties[key.to_sym] = { anyOf: [{ type: 'number' }, { type: 'null' }] } }
       properties[:difficulties] = { type: 'array', items: { type: 'string', enum: @filter.difficulties } } if @filter.difficulty_filter?
+      properties[:fibers] = { type: 'array', items: { type: 'string', enum: @filter.fibers } } if @filter.fiber_filter?
+      properties[:thicknesses] = { type: 'array', items: { type: 'string', enum: @filter.thicknesses } } if @filter.thickness_filter?
       properties[:suppliers] = { type: 'array', items: { type: 'string', enum: @filter.suppliers.map(&:token) } } if @filter.suppliers.any?
       properties[:lines] = { type: 'array', items: { type: 'string', enum: thread_line_options.map(&:first) } } if @filter.thread_lines?
       properties[:packages] = { type: 'array', items: { type: 'string', enum: package_options.map(&:first) } } if @filter.packages?
@@ -371,6 +372,8 @@ class ProductSearch
       (option_list('Quilt size (only for quilts; pick every size that fits), by the quilt\'s width', quilt_size_options) if @filter.quilt_sizes?),
       quilt_size_limits_note,
       (option_list('Difficulty (pick every level that fits)', @filter.difficulties.map { |value| [value, @filter.difficulty_label(value)] }) if @filter.difficulty_filter?),
+      (option_list('Fiber (pick every fiber the shopper names or clearly implies; pick none otherwise)', @filter.fibers.map { |value| [value, @filter.fiber_label(value)] }) if @filter.fiber_filter?),
+      (option_list('Thickness (pick every thickness the shopper names or clearly implies; pick none otherwise), by tex, with its lines', thickness_options) if @filter.thickness_filter?),
       (option_list('Supplier (pick every one the shopper names)', @filter.suppliers.map { |supplier| [supplier.token, supplier.handle] }) if @filter.suppliers.any?),
       (option_list('Thread line (pick every line the shopper names or clearly implies, such as by its weight or name; pick none otherwise)', thread_line_options) if @filter.thread_lines?),
       (option_list('Package (pick every package the shopper names or clearly implies, such as by its size or length; pick none otherwise)', package_options) if @filter.packages?),
@@ -383,6 +386,21 @@ class ProductSearch
 
   def option_list(heading, options)
     "#{heading}:\n#{options.map { |value, label| "- #{value}: #{label}" }.join("\n")}\n"
+  end
+
+  # the listing's thicknesses, with their tex range and lines (ex: ['fine', 'Fine (tex 20 to 32): Aurifil 50wt Cotton,
+  # Mettler Poly Sheen, ...']), so Claude can tell which lines a thickness covers
+  def thickness_options
+    lines = @filter.thread_line_groups.flat_map { |supplier, supplier_lines| supplier_lines.map { |line| [supplier, line] } }
+    @filter.thicknesses.map do |key|
+      label, min, max = ProductFilter::THICKNESSES[key]
+      range = if min.nil? then "tex under #{max}"
+              elsif max.nil? then "tex #{min} and up"
+              else "tex #{min} to #{max}"
+              end
+      names = lines.select { |_, line| ProductFilter.thickness_key(line.tex) == key }.map { |supplier, line| "#{supplier.handle} #{line.handle}" }
+      [key, "#{label} (#{range}): #{names.join(', ')}"]
+    end
   end
 
   # the listing's thread lines, with their supplier (ex: ['12', 'Aurifil 50wt Cotton'])
