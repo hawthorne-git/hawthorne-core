@@ -155,7 +155,27 @@ class ProductSearch
       sale: ('1' if @listing.sale && answer['on_sale']),
       stock: [answer['stock']].compact - [ANY_STOCK],
       sort: (answer['sort'] unless answer['sort'] == ANY_SORT)
-    }.merge(price_params(answer['min_price'], answer['max_price']), quilt_size_params(answer)).compact_blank
+    }.merge(price_params(answer['min_price'], answer['max_price']), quilt_size_params(answer), thread_params(answer)).compact_blank
+  end
+
+  # the answer's thread lines and packages (ex: Aurifil 50wt Cotton, Cone), as the listing's line[] and package[]
+  # params; none without them. a package picks its line too. the thread filter shows lines only under their selected
+  # supplier, one at a time (see ProductFilter's single_supplier), so the first picked line's supplier is selected, and
+  # the other suppliers' lines and packages are left out
+  def thread_params(answer)
+    lines = @filter.thread_line_groups.flat_map(&:last).select { |line| Array(answer['lines']).include?(line.id.to_s) }
+    packages = @filter.package_groups.flat_map(&:last).select { |package| Array(answer['packages']).include?(package.id.to_s) }
+    lines |= packages.map(&:thread_line)
+    return {} if lines.empty?
+
+    supplier_id = lines.first.supplier_id
+    lines = lines.select { |line| line.supplier_id == supplier_id }
+    packages = packages.select { |package| lines.include?(package.thread_line) }
+    {
+      supplier: @filter.suppliers.select { |supplier| supplier.id == supplier_id }.map(&:token),
+      line: lines.map { |line| line.id.to_s },
+      package: packages.map { |package| package.id.to_s }
+    }
   end
 
   # the keywords as the listing's keywords[] params: each with its related words after ProductFilter::RELATED_SEPARATOR
@@ -335,6 +355,8 @@ class ProductSearch
       quilt_size_limits.each { |key| properties[key.to_sym] = { anyOf: [{ type: 'number' }, { type: 'null' }] } }
       properties[:difficulties] = { type: 'array', items: { type: 'string', enum: @filter.difficulties } } if @filter.difficulty_filter?
       properties[:suppliers] = { type: 'array', items: { type: 'string', enum: @filter.suppliers.map(&:token) } } if @filter.suppliers.any?
+      properties[:lines] = { type: 'array', items: { type: 'string', enum: thread_line_options.map(&:first) } } if @filter.thread_lines?
+      properties[:packages] = { type: 'array', items: { type: 'string', enum: package_options.map(&:first) } } if @filter.packages?
       { type: 'object', properties: properties, required: properties.keys, additionalProperties: false }
     end
   end
@@ -350,6 +372,8 @@ class ProductSearch
       quilt_size_limits_note,
       (option_list('Difficulty (pick every level that fits)', @filter.difficulties.map { |value| [value, @filter.difficulty_label(value)] }) if @filter.difficulty_filter?),
       (option_list('Supplier (pick every one the shopper names)', @filter.suppliers.map { |supplier| [supplier.token, supplier.handle] }) if @filter.suppliers.any?),
+      (option_list('Thread line (pick every line the shopper names or clearly implies, such as by its weight or name; pick none otherwise)', thread_line_options) if @filter.thread_lines?),
+      (option_list('Package (pick every package the shopper names or clearly implies, such as by its size or length; pick none otherwise)', package_options) if @filter.packages?),
       option_list("Stock (pick one, or \"#{ANY_STOCK}\")", ProductFilter::STOCK_STATUSES.to_a),
       option_list("Sort (pick one only when the shopper asks for an order, such as \"highest price first\", \"most expensive\", \"cheapest first\" or \"alphabetical\"; otherwise \"#{ANY_SORT}\")", ProductFilter::SORTS.to_a),
       (format(ON_SALE_NOTE, noun: @listing.noun) if @listing.sale),
@@ -359,6 +383,26 @@ class ProductSearch
 
   def option_list(heading, options)
     "#{heading}:\n#{options.map { |value, label| "- #{value}: #{label}" }.join("\n")}\n"
+  end
+
+  # the listing's thread lines, with their supplier (ex: ['12', 'Aurifil 50wt Cotton'])
+  def thread_line_options
+    @thread_line_options ||= @filter.thread_line_groups.flat_map do |supplier, lines|
+      lines.map { |line| [line.id.to_s, "#{supplier.handle} #{line.handle}"] }
+    end
+  end
+
+  # the listing's packages, with their supplier, line and length (ex: ['45', 'Aurifil 50wt Cotton: Cone (5900m / 6452yd)'])
+  def package_options
+    @package_options ||= begin
+      suppliers = @filter.suppliers.index_by(&:id)
+      @filter.package_groups.flat_map do |line, packages|
+        packages.map do |package|
+          length = " (#{package.length_m}m / #{package.length_yd}yd)" if package.length_m && package.length_yd
+          [package.id.to_s, "#{suppliers[line.supplier_id]&.handle} #{line.handle}: #{package.handle}#{length}"]
+        end
+      end
+    end
   end
 
   # the quilt width / length limits the listing offers: width with the quilt size filter, and length when it has one
