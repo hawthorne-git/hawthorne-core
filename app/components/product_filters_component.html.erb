@@ -166,6 +166,28 @@
       </details>
     <% end %>
 
+    <%# format: what the thread comes on (spool, cone or prewound bobbins), from its package's kind %>
+    <% if @filter.kind_filter? %>
+      <details class='product-filters__dropdown'>
+        <summary class='product-filters__chip<%= ' product-filters__chip--active' if @filter.selected_kinds.any? %>'>
+          <%= label('Format', @filter.selected_kinds) %>
+          <svg class='product-filters__chevron' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+            <path d='M5 8l5 5 5-5' />
+          </svg>
+        </summary>
+        <div class='product-filters__panel'>
+          <% @filter.kind_options.each do |kind, text, count| %>
+            <label class='product-filters__option'>
+              <input type='checkbox' name='kind[]' value='<%= kind %>'<%= ' checked' if @filter.selected_kinds.include?(kind) %>>
+              <span><%= text %></span>
+              <span class='product-filters__count'><%= count %></span>
+            </label>
+          <% end %>
+          <button type='submit' class='product-filters__apply'>Apply</button>
+        </div>
+      </details>
+    <% end %>
+
     <details class='product-filters__dropdown'>
       <summary class='product-filters__chip<%= ' product-filters__chip--active' if @filter.selected_supplier_tokens.any? %>'>
         <%= label('Supplier', @filter.selected_supplier_tokens) %>
@@ -431,6 +453,24 @@
         </details>
       <% end %>
 
+      <%# format: what the thread comes on, from its package's kind %>
+      <% if @filter.kind_filter? %>
+        <details class='filter-drawer__section' open>
+          <summary>
+            Format
+            <svg class='product-filters__chevron' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+              <path d='M5 8l5 5 5-5' />
+            </svg>
+          </summary>
+          <% @filter.kinds.each do |kind| %>
+            <label class='product-filters__option'>
+              <input type='checkbox' name='kind[]' value='<%= kind %>'<%= ' checked' if @filter.selected_kinds.include?(kind) %>>
+              <span><%= @filter.kind_label(kind) %></span>
+            </label>
+          <% end %>
+        </details>
+      <% end %>
+
       <details class='filter-drawer__section' open>
         <summary>
           Supplier
@@ -557,7 +597,8 @@
   // - a supplier's thread lines in the drawer (data-filter-when-supplier) show only while that supplier is checked, and
   //   are cleared when they hide; the thread line section (data-filter-thread-lines) shows while any of them do.
   //   likewise a line's packages (data-filter-when-line) and the package section (data-filter-packages), whose line
-  //   names (data-filter-group-heading) show while more than one line's packages do. a checked line narrows only its
+  //   names (data-filter-group-heading) show while more than one line's packages do. a shown group's only option is
+  //   checked (ex: a supplier's only line), as ProductFilter selects it, so the next filter shows. a checked line narrows only its
   //   own supplier, and a checked package only its own line (as ProductFilter#thread_line_match? and
   //   #package_match? do)
   // - the price filter is price ranges or a custom min / max price (data-filter-custom-price), not both: checking a
@@ -662,9 +703,15 @@
         }
       });
       const suppliers = checked('supplier');
+      // an option alone in its shown group is checked (ex: a supplier's only line), so the next filter shows
+      const checkOnly = (group) => {
+        const inputs = group.querySelectorAll('input[type="checkbox"]');
+        if (inputs.length === 1) inputs[0].checked = true;
+      };
       form.querySelectorAll('[data-filter-when-supplier]').forEach((group) => {
         group.hidden = !suppliers.includes(group.dataset.filterWhenSupplier);
         if (group.hidden) group.querySelectorAll('input[type="checkbox"]').forEach((input) => { input.checked = false; });
+        else checkOnly(group);
       });
       form.querySelectorAll('[data-filter-thread-lines]').forEach((section) => {
         section.hidden = !section.querySelector('[data-filter-when-supplier]:not([hidden])');
@@ -673,6 +720,7 @@
       form.querySelectorAll('[data-filter-when-line]').forEach((group) => {
         group.hidden = !lines.includes(group.dataset.filterWhenLine);
         if (group.hidden) group.querySelectorAll('input[type="checkbox"]').forEach((input) => { input.checked = false; });
+        else checkOnly(group);
       });
       form.querySelectorAll('[data-filter-packages]').forEach((section) => {
         const shown = section.querySelectorAll('[data-filter-when-line]:not([hidden])').length;
@@ -693,6 +741,7 @@
       const difficulties = checked('difficulty');
       const fibers = checked('fiber');
       const thicknesses = checked('thickness');
+      const kinds = checked('kind');
       const stock = checked('stock');
       const sale = form.querySelector('input[name="sale"]')?.checked;
       // a custom min / max pair's limits (NaN when blank or not above 0), swapped when the min is over the max
@@ -717,13 +766,13 @@
         if (!custom(widthRange) && !custom(lengthRange)) return sizes.length === 0 || sizes.includes(key);
         return within(width, widthRange) && within(length, lengthRange);
       };
-      const matching = JSON.parse(form.dataset.facets).filter(([supplier, price, type, size, difficulty, amount, stocked, width, length, onSale, everyKeyword, line, linePackage, fiber, thickness]) => {
+      const matching = JSON.parse(form.dataset.facets).filter(([supplier, price, type, size, difficulty, amount, stocked, width, length, onSale, everyKeyword, line, linePackage, fiber, thickness, kind]) => {
         return (suppliers.length === 0 || suppliers.includes(supplier)) && (!lineSuppliers.includes(supplier) || lines.includes(line)) &&
           (!packageLines.includes(line) || packages.includes(linePackage)) && priceMatch(price, amount) &&
           (types.length === 0 || types.includes(type)) && sizeMatch(size, width, length) &&
           (difficulties.length === 0 || difficulties.includes(difficulty)) && (fibers.length === 0 || fibers.includes(fiber)) &&
-          (thicknesses.length === 0 || thicknesses.includes(thickness)) && (stock.length === 0 || stock.includes(stocked)) &&
-          (!sale || onSale);
+          (thicknesses.length === 0 || thicknesses.includes(thickness)) && (kinds.length === 0 || kinds.includes(kind)) &&
+          (stock.length === 0 || stock.includes(stocked)) && (!sale || onSale);
       });
       const every = matching.filter((facet) => facet[10]).length;
       const total = every >= parseInt(form.dataset.minEveryKeywordMatches, 10) ? every : matching.length;

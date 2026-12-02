@@ -153,6 +153,7 @@ class ProductSearch
       difficulty: answer['difficulties'],
       fiber: answer['fibers'],
       thickness: answer['thicknesses'],
+      kind: answer['formats'],
       supplier: answer['suppliers'],
       sale: ('1' if @listing.sale && answer['on_sale']),
       stock: [answer['stock']].compact - [ANY_STOCK],
@@ -355,6 +356,7 @@ class ProductSearch
       properties[:difficulties] = { type: 'array', items: { type: 'string', enum: @filter.difficulties } } if @filter.difficulty_filter?
       properties[:fibers] = { type: 'array', items: { type: 'string', enum: @filter.fibers } } if @filter.fiber_filter?
       properties[:thicknesses] = { type: 'array', items: { type: 'string', enum: @filter.thicknesses } } if @filter.thickness_filter?
+      properties[:formats] = { type: 'array', items: { type: 'string', enum: @filter.kinds } } if @filter.kind_filter?
       properties[:suppliers] = { type: 'array', items: { type: 'string', enum: @filter.suppliers.map(&:token) } } if @filter.suppliers.any?
       properties[:lines] = { type: 'array', items: { type: 'string', enum: thread_line_options.map(&:first) } } if @filter.thread_lines?
       properties[:packages] = { type: 'array', items: { type: 'string', enum: package_options.map(&:first) } } if @filter.packages?
@@ -374,6 +376,7 @@ class ProductSearch
       (option_list('Difficulty (pick every level that fits)', @filter.difficulties.map { |value| [value, @filter.difficulty_label(value)] }) if @filter.difficulty_filter?),
       (option_list('Fiber (pick every fiber the shopper names or clearly implies; pick none otherwise)', @filter.fibers.map { |value| [value, @filter.fiber_label(value)] }) if @filter.fiber_filter?),
       (option_list('Thickness (pick every thickness the shopper names or clearly implies; pick none otherwise), by tex, with its lines', thickness_options) if @filter.thickness_filter?),
+      (option_list('Format (what the thread comes on; pick every format the shopper names or clearly implies; pick none otherwise)', @filter.kinds.map { |value| [value, @filter.kind_label(value)] }) if @filter.kind_filter?),
       (option_list('Supplier (pick every one the shopper names)', @filter.suppliers.map { |supplier| [supplier.token, supplier.handle] }) if @filter.suppliers.any?),
       (option_list('Thread line (pick every line the shopper names or clearly implies, such as by its weight or name; pick none otherwise)', thread_line_options) if @filter.thread_lines?),
       (option_list('Package (pick every package the shopper names or clearly implies, such as by its size or length; pick none otherwise)', package_options) if @filter.packages?),

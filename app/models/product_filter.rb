@@ -81,7 +81,7 @@ class ProductFilter
 
   attr_reader :search, :keywords, :sku, :min_price, :max_price, :min_width, :max_width, :min_length, :max_length,
               :selected_types, :selected_quilt_sizes, :selected_difficulties, :selected_fibers, :selected_thicknesses,
-              :selected_supplier_tokens,
+              :selected_kinds, :selected_supplier_tokens,
               :selected_thread_line_ids, :selected_package_ids, :selected_price_ranges, :selected_stock, :sort
 
   # scope: the listing's products; preload supplier_product_profile: [:supplier, :supplier_product_profile_prices]
@@ -93,7 +93,8 @@ class ProductFilter
   #   size[] = QUILT_SIZES keys, or min_width / max_width / min_length / max_length = a custom quilt size in inches,
   #   inclusive (which wins over size[]); difficulty[] = difficulty attr values; fiber[] = thread line fibers (ex:
   #   'COTTON', see thread_lines.fiber; only with a thread line filter); thickness[] = THICKNESSES keys, by the thread
-  #   line's tex (only with a thread line filter); supplier[] = supplier tokens;
+  #   line's tex (only with a thread line filter); kind[] = thread line package kinds (ex: 'BOBBIN', see
+  #   thread_line_packages.kind; only with a thread line filter); supplier[] = supplier tokens;
   #   line[] = thread line ids, of the selected suppliers' lines (ignored without a supplier selected);
   #   package[] = thread line package ids, of the selected lines' packages (ignored without a line selected);
   #   price[] = PRICE_RANGES keys, or min_price / max_price = a custom price range, inclusive (which wins over price[]);
@@ -135,9 +136,15 @@ class ProductFilter
     @selected_difficulties = Array(params[:difficulty]).map(&:to_s) & difficulties
     @selected_fibers = Array(params[:fiber]).map(&:to_s) & fibers
     @selected_thicknesses = Array(params[:thickness]).map(&:to_s) & thicknesses
+    @selected_kinds = Array(params[:kind]).map(&:to_s) & kinds
     @selected_supplier_tokens = Array(params[:supplier]).map(&:to_s) & supplier_tokens
+    # a selected supplier's only line is selected too, and a selected line's only package (ex: Riley Blake's one line), so
+    # the next filter shows without checking the only option first. it narrows nothing: a line narrows only its own
+    # supplier, and a package only its own line
     @selected_thread_line_ids = Array(params[:line]).map(&:to_s) & selected_suppliers_thread_lines.map { |line| line.id.to_s }
+    @selected_thread_line_ids |= only_options(selected_suppliers_thread_lines, :supplier_id)
     @selected_package_ids = Array(params[:package]).map(&:to_s) & selected_lines_packages.map { |package| package.id.to_s }
+    @selected_package_ids |= only_options(selected_lines_packages, :thread_line_id)
     @selected_price_ranges = custom_price? ? [] : Array(params[:price]).map(&:to_s) & PRICE_RANGES.keys
     @on_sale = params[:sale].to_s == '1'
     @selected_stock = (Array(params[:stock]).map(&:to_s) & STOCK_STATUSES.keys).first(1)
@@ -198,7 +205,7 @@ class ProductFilter
     { search: @search, keywords: @keywords, sku: @sku, min_price: number_value(@min_price), max_price: number_value(@max_price),
       type: @selected_types, size: @selected_quilt_sizes, min_width: number_value(@min_width),
       max_width: number_value(@max_width), min_length: number_value(@min_length), max_length: number_value(@max_length),
-      difficulty: @selected_difficulties, fiber: @selected_fibers, thickness: @selected_thicknesses,
+      difficulty: @selected_difficulties, fiber: @selected_fibers, thickness: @selected_thicknesses, kind: @selected_kinds,
       supplier: @selected_supplier_tokens, line: @selected_thread_line_ids, package: @selected_package_ids,
       price: @selected_price_ranges, sale: ('1' if @on_sale), stock: @selected_stock, sort: @sort }
       .merge(changes)
@@ -207,7 +214,7 @@ class ProductFilter
   end
 
   def any_selected?
-    [@selected_types, @selected_quilt_sizes, @selected_difficulties, @selected_fibers, @selected_thicknesses,
+    [@selected_types, @selected_quilt_sizes, @selected_difficulties, @selected_fibers, @selected_thicknesses, @selected_kinds,
      @selected_supplier_tokens,
      @selected_thread_line_ids, @selected_package_ids, @selected_price_ranges, @selected_stock].any?(&:any?) ||
       custom_price? || custom_quilt_size? || @on_sale
@@ -330,6 +337,23 @@ class ProductFilter
     end
   end
 
+  # whether the listing has a format filter (with a thread line filter), and any of its products' packages have a kind
+  def kind_filter? = kinds.any?
+
+  # the format options, in the kinds' order (ex: spool, cone, prewound bobbin): [kind, label, count], counting the
+  # products that match the other filters so each count is what selecting that kind would add
+  def kind_options
+    matching = @products.select { |product| matches?(product, except: [:kind, :keywords]) }
+    kinds.map { |value| [value, kind_label(value), keyword_count(matching.select { |product| kind(product) == value })] }
+  end
+
+  # a kind's name (ex: 'BOBBIN' => 'Prewound Bobbin', see ThreadLinePackage.kind_label)
+  def kind_label(value) = ThreadLinePackage.kind_label(value)
+
+  # every kind of the listing's packages, in the kinds' order (the filter drawer lists them all, whatever else is
+  # selected)
+  def kinds = @kinds ||= ThreadLinePackage.kinds & packages.map(&:kind)
+
   # the supplier options, by name: [supplier, count], counting the products that match the other filters so each
   # count is what selecting that supplier would add. every supplier in the listing is an option, even with no matching
   # products, so a selected supplier stays checked (and isn't dropped when the filters are applied again)
@@ -406,7 +430,7 @@ class ProductFilter
       [supplier(product).token, price_range_key(product), type(product), quilt_size_key(product), difficulty(product),
        price(product)&.to_f, stock_key(product), (quilt_width(product)&.to_f if quilt),
        (quilt_length(product)&.to_f if quilt), product.on_sale?(hawthorne), every_keyword_match?(product),
-       thread_line(product)&.id&.to_s, package(product)&.id&.to_s, fiber(product), thickness(product)]
+       thread_line(product)&.id&.to_s, package(product)&.id&.to_s, fiber(product), thickness(product), kind(product)]
     end
   end
 
@@ -576,7 +600,7 @@ class ProductFilter
   end
 
   # whether the product matches the keywords and every selected filter, leaving out the given ones (:keywords, :type,
-  # :size, :difficulty, :fiber, :thickness, :supplier, :line, :package, :price, :sale, :stock), so an option's count can be what selecting
+  # :size, :difficulty, :fiber, :thickness, :kind, :supplier, :line, :package, :price, :sale, :stock), so an option's count can be what selecting
   # it would add
   def matches?(product, except: [])
     except = Array(except)
@@ -586,6 +610,7 @@ class ProductFilter
       (except.include?(:difficulty) || difficulty_match?(product)) &&
       (except.include?(:fiber) || fiber_match?(product)) &&
       (except.include?(:thickness) || thickness_match?(product)) &&
+      (except.include?(:kind) || kind_match?(product)) &&
       (except.include?(:supplier) || supplier_match?(product)) &&
       (except.include?(:line) || thread_line_match?(product)) &&
       (except.include?(:package) || package_match?(product)) &&
@@ -614,6 +639,10 @@ class ProductFilter
 
   def thickness_match?(product)
     @selected_thicknesses.empty? || @selected_thicknesses.include?(thickness(product))
+  end
+
+  def kind_match?(product)
+    @selected_kinds.empty? || @selected_kinds.include?(kind(product))
   end
 
   def supplier_match?(product)
@@ -694,6 +723,15 @@ class ProductFilter
   # the product's THICKNESSES key, from its thread line's tex (nil without a thread line filter, or when the line has no
   # tex)
   def thickness(product) = self.class.thickness_key(thread_line(product)&.tex)
+
+  # the ids (strings) of the options that are the only one of their group (ex: lines by supplier_id: a supplier's only
+  # line)
+  def only_options(options, group_key)
+    options.group_by(&group_key).values.select(&:one?).map { |(option)| option.id.to_s }
+  end
+
+  # the product's package kind (ex: 'SPOOL'; nil without a thread line filter, or without a package)
+  def kind(product) = package(product)&.kind
 
   # the product's value for a Select attr (nil without the attr, or when it isn't set)
   def select_value(product, key)
