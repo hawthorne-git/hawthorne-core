@@ -95,12 +95,13 @@ class ProductFiltersComponent < ViewComponent::Base
     "Size: #{parts.join(', ')}"
   end
 
-  # a package's length after its name (ex: " · 1300M / 1422Y" for Large Spool), when it has one and its name doesn't
-  # already say it (ex: "150M / 164Y Spool")
+  # a package's length in yards after its name (ex: " · 1422Y" for Large Spool, " · 100Y each" for prewound bobbins,
+  # whose length is per bobbin), when it has one and its name doesn't already say it (ex: "150M / 164Y Spool")
   def package_length(package)
-    length = package.length_label
-    return if length.nil? || package.handle.include?(length)
-    tag.span(" · #{length}", class: 'product-filters__detail')
+    return if package.length_yd.nil?
+    length = "#{package.length_yd}Y"
+    return if package.handle.include?(length)
+    tag.span(" · #{length}#{' each' if package.bobbin?}", class: 'product-filters__detail')
   end
 
   # the custom min / max price boxes, in the filter bar and the filter drawer (see ProductFilterBoxesComponent)
