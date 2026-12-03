@@ -608,6 +608,7 @@
   // - voice search (data-search-voice), in browsers that turn speech into text (Chrome, Edge, Safari; not Firefox):
   //   tapping the mic listens, writing what's heard into the search box as it's said, then searches (with voice=1, so
   //   the search is saved as spoken) once the shopper pauses for a second; tapping it again stops listening
+  // - an option's detail (ex: a package's length) that wraps to the next line drops its dot
   // - a search submits once: its buttons are disabled (the search button reads "Searching…") until the results load,
   //   since Claude takes a second or two to answer and shoppers click again (often search, after a voice search)
   if (window.SpeechRecognition || window.webkitSpeechRecognition) {
@@ -852,6 +853,23 @@
       event.target.querySelector('.product-search__button').textContent = 'Searching…';
     });
 
+    // a detail after an option's name (ex: a package's length) that has wrapped to the next line starts it without its
+    // dot. where it falls is only known once its label is laid out, so it's checked as each label is (ex: when its
+    // dropdown opens) and whenever its width changes; not when only its height does, since hiding the dot can let the
+    // detail fit back on the first line, which would put the dot back, and so on
+    window.productFilterDetails = new ResizeObserver((entries) => {
+      entries.forEach(({ target: label, contentRect }) => {
+        const width = Math.round(contentRect.width);
+        if (label.dataset.detailWidth === String(width)) return;
+        label.dataset.detailWidth = width;
+        const detail = label.querySelector('.product-filters__detail');
+        detail.classList.remove('product-filters__detail--wrapped');
+        if (detail.getBoundingClientRect().top > label.getBoundingClientRect().top + 2) {
+          detail.classList.add('product-filters__detail--wrapped');
+        }
+      });
+    });
+
     // a page restored by the back button keeps the boxes and search buttons disabled on submit, so they're turned back
     // on, and a voice search's flag, so a typed search from it isn't saved as spoken
     window.addEventListener('pageshow', () => {
@@ -864,4 +882,7 @@
       });
     });
   }
+
+  // this page's option details (the observer is made once, above; each page's labels are watched as it loads)
+  document.querySelectorAll('.product-filters__detail').forEach((detail) => window.productFilterDetails.observe(detail.parentElement));
 </script>

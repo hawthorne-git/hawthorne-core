@@ -101,7 +101,10 @@ class ProductFiltersComponent < ViewComponent::Base
     return if package.length_yd.nil?
     length = "#{package.length_yd}Y"
     return if package.handle.include?(length)
-    tag.span(" · #{length}#{' each' if package.bobbin?}", class: 'product-filters__detail')
+    # the space before it is where the line breaks: the detail itself never wraps (see .product-filters__detail), so it
+    # moves to the next line whole, where its dot is hidden (see the component's script)
+    detail = safe_join([tag.span('· ', class: 'product-filters__dot'), "#{length}#{' each' if package.bobbin?}"])
+    safe_join([' ', tag.span(detail, class: 'product-filters__detail')])
   end
 
   # the custom min / max price boxes, in the filter bar and the filter drawer (see ProductFilterBoxesComponent)
