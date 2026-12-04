@@ -16,6 +16,10 @@ class ThreadLine < ActiveRecordBaseApp
   # brand's line
   belongs_to :bobbin_thread_line, class_name: 'ThreadLine', optional: true
 
+  # the shade card its colors are shown on, and sorted by (ex: Silk-Finish Cotton, for Mettler Silk-Finish Cotton 50);
+  # none until it's set
+  belongs_to :thread_shade_card, optional: true
+
   # the package sizes it comes in (ex: Small Spool, Large Spool, Cone)
   has_many :thread_line_packages, -> { order(:order_nbr, :handle) }
 

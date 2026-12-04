@@ -16,6 +16,10 @@ class ThreadColor < ActiveRecordBaseApp
 
   belongs_to :supplier
 
+  # the shade cards it's on, with its place on each (ex: Mettler 0075 on Silk-Finish Cotton and on Metrosene)
+  has_many :thread_shade_card_colors
+  has_many :thread_shade_cards, through: :thread_shade_card_colors
+
   # -----------------------------------------------------------------------------
 
   self.table_name = 'thread_colors'

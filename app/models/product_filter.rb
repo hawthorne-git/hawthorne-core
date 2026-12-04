@@ -53,8 +53,8 @@ class ProductFilter
     'price-desc' => 'Price: High to Low'
   }.freeze
 
-  # the sort offered first (and the default) by a listing with a thread color attr: by the colors' order, as on the
-  # supplier's color card (see color_sort_key)
+  # the sort offered first (and the default) by a listing with a thread color attr: by the colors' order, as on each
+  # line's shade card (see color_sort_key)
   COLOR_SORTS = {
     'color' => 'Color'
   }.freeze
@@ -505,17 +505,42 @@ class ProductFilter
                            .sort_by { |package| [package.order_nbr, package.length_m || 0, natural_key(package.handle)] }
   end
 
-  # a product's place in the color sort: by supplier (by name), then its color's order_nbr (the supplier's color card
-  # order), then color number (comparing numbers as numbers, for a supplier without an order) and name, then its line
-  # and package in their filter order (ex: Aurifil 2110 Light Lemon: 12wt Small Spool, 12wt Large Spool, ..., 28wt
-  # Small Spool); a product without a color goes after its supplier's colors
+  # a product's place in the color sort: by supplier (by name), then its color's place on its line's shade card (see
+  # shade_card_sort_key), then color number (comparing numbers as numbers, for a line without a card) and name, then its line and package in their filter order (ex: Aurifil
+  # 2110 Light Lemon: 12wt Small Spool, 12wt Large Spool, ..., 28wt Small Spool); a product without a color goes after
+  # its supplier's colors
   def color_sort_key(product)
     @line_ranks ||= thread_lines.each_with_index.to_h { |line, i| [line.id, i] }
     @package_ranks ||= packages.each_with_index.to_h { |package, i| [package.id, i] }
     color = thread_color(product)
     package = package(product)
-    [supplier(product).handle.downcase, color ? 0 : 1, color&.order_nbr || 0, natural_key((color&.color_nbr).to_s),
-     (color&.handle).to_s.downcase, @line_ranks.fetch(package&.thread_line_id, -1), @package_ranks.fetch(package&.id, -1)]
+    [supplier(product).handle.downcase, color ? 0 : 1, *shade_card_sort_key(package&.thread_line, color),
+     natural_key((color&.color_nbr).to_s), (color&.handle).to_s.downcase, @line_ranks.fetch(package&.thread_line_id, -1),
+     @package_ranks.fetch(package&.id, -1)]
+  end
+
+  # a product's place by its line's shade card (see ThreadShadeCard): its card (a supplier's cards by name, then lines
+  # without one), then its color's place on the card. a color not on the card, or a line without a card, goes after the
+  # card's colors (then by color number, see color_sort_key). cards are kept apart, since a color can be in different
+  # places on two cards (ex: Mettler 0075 on Silk-Finish Cotton and on Metrosene)
+  def shade_card_sort_key(line, color)
+    load_shade_cards
+    card_id = line&.thread_shade_card_id
+    place = card_id && color && @shade_card_places[[card_id, color.id]]
+    [@shade_card_ranks.fetch(card_id, @shade_card_ranks.size), place ? 0 : 1, place || 0]
+  end
+
+  # the listing's lines' shade cards, ranked by name, and their colors' places, looked up at once
+  def load_shade_cards
+    return if @shade_card_places
+
+    card_ids = thread_lines.filter_map(&:thread_shade_card_id).uniq
+    @shade_card_ranks = ThreadShadeCard.where(thread_shade_card_id: card_ids).order(Arel.sql('LOWER(handle)'), :thread_shade_card_id)
+                                       .pluck(:thread_shade_card_id).each_with_index.to_h
+    color_ids = @products.filter_map { |product| thread_color(product)&.id }.uniq
+    @shade_card_places = ThreadShadeCardColor.where(thread_shade_card_id: card_ids, thread_color_id: color_ids)
+                                             .pluck(:thread_shade_card_id, :thread_color_id, :order_nbr)
+                                             .to_h { |card_id, color_id, order_nbr| [[card_id, color_id], order_nbr] }
   end
 
   # a name's sort key, comparing the numbers in it as numbers (ex: 8wt before 12wt)
