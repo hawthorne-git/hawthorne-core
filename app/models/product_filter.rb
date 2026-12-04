@@ -32,8 +32,8 @@ class ProductFilter
   # ticket numbers don't (ex: Mettler's 40 is heavier than Aurifil's 40wt)
   THICKNESSES = {
     'extra-fine' => ['Extra Fine', nil, 20],
-    'fine' => ['Fine', 20, 32],
-    'medium' => ['Medium', 32, 50],
+    'fine' => ['Fine', 20, 33],
+    'medium' => ['Medium', 33, 50],
     'heavy' => ['Heavy', 50, nil]
   }.freeze
 
