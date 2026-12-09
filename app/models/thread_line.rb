@@ -1,6 +1,7 @@
 class ThreadLine < ActiveRecordBaseApp
 
-  include HawthorneCore::CanBeSoftDeleted
+  include HawthorneCore::CanBeSoftDeleted,
+          HawthorneCore::HasToken
 
   has_paper_trail versions: { class_name: 'Version' }
 
@@ -20,6 +21,13 @@ class ThreadLine < ActiveRecordBaseApp
   # none until it's set
   belongs_to :thread_shade_card, optional: true
 
+  # the banner on its own page (an image of type Thread Line / Hero), and the smaller image on its supplier's page that
+  # links to it (Thread Line / Tile, ex: on /aurifil-thread); none until they're uploaded
+  belongs_to :hero_image, class_name: 'Image', foreign_key: :hero_image_id, optional: true
+  belongs_to :tile_image, class_name: 'Image', foreign_key: :tile_image_id, optional: true
+
+  attr_accessor :hero_image_file, :tile_image_file
+
   # the package sizes it comes in (ex: Small Spool, Large Spool, Cone)
   has_many :thread_line_packages, -> { order(:order_nbr, :handle) }
 
@@ -33,6 +41,10 @@ class ThreadLine < ActiveRecordBaseApp
   self.primary_key = 'thread_line_id'
 
   def id = thread_line_id
+
+  # the storefront url's path segment: the name for people / search engines, then the token, which does the lookup
+  # (ex: 8wt-k7qm, at /aurifil-thread/8wt-k7qm). not to_param, which stays the id for the admin's routes
+  def url_slug = "#{handle.parameterize}-#{token.downcase}"
 
   # -----------------------------------------------------------------------------
 

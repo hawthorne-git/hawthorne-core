@@ -31,6 +31,7 @@ module HawthorneCore::HasToken
       'images' => 12,
       'products' => 8,
       'suppliers' => 3,
+      'thread_lines' => 4,
       'users' => 12,
       'user_payment_methods' => 12,
       'user_addresses' => 12

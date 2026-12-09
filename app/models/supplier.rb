@@ -17,6 +17,7 @@ class Supplier < ActiveRecordBaseApp
 
   # -----------------------------------------------------------------------------
 
+  has_many :supplier_pages
   has_many :supplier_product_profiles
   has_many :thread_colors
   has_many :thread_lines
