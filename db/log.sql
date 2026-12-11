@@ -2,9 +2,9 @@
 -- PostgreSQL database dump
 --
 
-\restrict KIiQfbuZG7fgGcYbNuh6TCCR58V4CH8ODaDMdbPxyobt7yI84gUKNTTBKxA4Yo9
+\restrict VBrEtYbHCCcd9U9kb5OqQOFzWeiMHAgvZ8yS5KDcvUdJdRvosfLQUwmHdsTjVm0
 
--- Dumped from database version 18.4 (Debian 18.4-1.pgdg12+1)
+-- Dumped from database version 18.7 (Debian 18.7-1.pgdg12+5)
 -- Dumped by pg_dump version 18.4
 
 SET statement_timeout = 0;
@@ -111,6 +111,17 @@ CREATE TABLE public.ai_generations (
     item_id bigint NOT NULL,
     raw_response jsonb NOT NULL
 );
+ALTER TABLE ONLY public.ai_generations ALTER COLUMN ai_generation_id SET (pg_attver=878254362760);
+ALTER TABLE ONLY public.ai_generations ALTER COLUMN created_at SET (pg_attver=878254362760);
+ALTER TABLE ONLY public.ai_generations ALTER COLUMN input_cost SET (pg_attver=878254362760);
+ALTER TABLE ONLY public.ai_generations ALTER COLUMN output_cost SET (pg_attver=878254362760);
+ALTER TABLE ONLY public.ai_generations ALTER COLUMN total_cost SET (pg_attver=878254362760);
+ALTER TABLE ONLY public.ai_generations ALTER COLUMN ai_model_prompt_id SET (pg_attver=878254362760);
+ALTER TABLE ONLY public.ai_generations ALTER COLUMN input_tokens SET (pg_attver=878254362760);
+ALTER TABLE ONLY public.ai_generations ALTER COLUMN output_tokens SET (pg_attver=878254362760);
+ALTER TABLE ONLY public.ai_generations ALTER COLUMN item_type SET (pg_attver=878254362760);
+ALTER TABLE ONLY public.ai_generations ALTER COLUMN item_id SET (pg_attver=878254362760);
+ALTER TABLE ONLY public.ai_generations ALTER COLUMN raw_response SET (pg_attver=878254362760);
 
 
 --
@@ -140,6 +151,13 @@ CREATE TABLE public.captured_exceptions (
     note jsonb,
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
+ALTER TABLE ONLY public.captured_exceptions ALTER COLUMN captured_exception_id SET (pg_attver=878254421376);
+ALTER TABLE ONLY public.captured_exceptions ALTER COLUMN site_id SET (pg_attver=878254421376);
+ALTER TABLE ONLY public.captured_exceptions ALTER COLUMN location SET (pg_attver=878254421376);
+ALTER TABLE ONLY public.captured_exceptions ALTER COLUMN exception_class SET (pg_attver=878254421376);
+ALTER TABLE ONLY public.captured_exceptions ALTER COLUMN exception_message SET (pg_attver=878254421376);
+ALTER TABLE ONLY public.captured_exceptions ALTER COLUMN note SET (pg_attver=878254421376);
+ALTER TABLE ONLY public.captured_exceptions ALTER COLUMN created_at SET (pg_attver=878254421376);
 
 
 --
@@ -177,6 +195,21 @@ CREATE TABLE public.employee_sessions (
     invalid_passcode text,
     url text
 );
+ALTER TABLE ONLY public.employee_sessions ALTER COLUMN employee_session_id SET (pg_attver=878254444384);
+ALTER TABLE ONLY public.employee_sessions ALTER COLUMN employee_id SET (pg_attver=878254444384);
+ALTER TABLE ONLY public.employee_sessions ALTER COLUMN hawthorne_admin_session_id SET (pg_attver=878254444384);
+ALTER TABLE ONLY public.employee_sessions ALTER COLUMN created_at SET (pg_attver=878254444384);
+ALTER TABLE ONLY public.employee_sessions ALTER COLUMN token SET (pg_attver=878254444384);
+ALTER TABLE ONLY public.employee_sessions ALTER COLUMN ip SET (pg_attver=878254444384);
+ALTER TABLE ONLY public.employee_sessions ALTER COLUMN http_user_agent SET (pg_attver=878254444384);
+ALTER TABLE ONLY public.employee_sessions ALTER COLUMN city SET (pg_attver=878254444384);
+ALTER TABLE ONLY public.employee_sessions ALTER COLUMN region SET (pg_attver=878254444384);
+ALTER TABLE ONLY public.employee_sessions ALTER COLUMN country SET (pg_attver=878254444384);
+ALTER TABLE ONLY public.employee_sessions ALTER COLUMN success SET (pg_attver=878254444384);
+ALTER TABLE ONLY public.employee_sessions ALTER COLUMN signed_in_at SET (pg_attver=878254444384);
+ALTER TABLE ONLY public.employee_sessions ALTER COLUMN signed_out_at SET (pg_attver=878254444384);
+ALTER TABLE ONLY public.employee_sessions ALTER COLUMN invalid_passcode SET (pg_attver=878254444384);
+ALTER TABLE ONLY public.employee_sessions ALTER COLUMN url SET (pg_attver=878254444384);
 
 
 --
@@ -212,6 +245,19 @@ CREATE TABLE public.hawthorne_admin_sessions (
     invalid_token_entered text,
     employee_signed_out boolean DEFAULT false NOT NULL
 );
+ALTER TABLE ONLY public.hawthorne_admin_sessions ALTER COLUMN hawthorne_admin_session_id SET (pg_attver=878254471152);
+ALTER TABLE ONLY public.hawthorne_admin_sessions ALTER COLUMN token SET (pg_attver=878254471152);
+ALTER TABLE ONLY public.hawthorne_admin_sessions ALTER COLUMN ip SET (pg_attver=878254471152);
+ALTER TABLE ONLY public.hawthorne_admin_sessions ALTER COLUMN http_user_agent SET (pg_attver=878254471152);
+ALTER TABLE ONLY public.hawthorne_admin_sessions ALTER COLUMN created_at SET (pg_attver=878254471152);
+ALTER TABLE ONLY public.hawthorne_admin_sessions ALTER COLUMN city SET (pg_attver=878254471152);
+ALTER TABLE ONLY public.hawthorne_admin_sessions ALTER COLUMN region SET (pg_attver=878254471152);
+ALTER TABLE ONLY public.hawthorne_admin_sessions ALTER COLUMN country SET (pg_attver=878254471152);
+ALTER TABLE ONLY public.hawthorne_admin_sessions ALTER COLUMN success SET (pg_attver=878254471152);
+ALTER TABLE ONLY public.hawthorne_admin_sessions ALTER COLUMN token_type SET (pg_attver=878254471152);
+ALTER TABLE ONLY public.hawthorne_admin_sessions ALTER COLUMN employee_id SET (pg_attver=878254471152);
+ALTER TABLE ONLY public.hawthorne_admin_sessions ALTER COLUMN invalid_token_entered SET (pg_attver=878254471152);
+ALTER TABLE ONLY public.hawthorne_admin_sessions ALTER COLUMN employee_signed_out SET (pg_attver=878254471152);
 
 
 --
@@ -245,6 +291,16 @@ CREATE TABLE public.listing_filters (
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     CONSTRAINT listing_filters_ck_results CHECK ((results >= 0))
 );
+ALTER TABLE ONLY public.listing_filters ALTER COLUMN listing_filter_id SET (pg_attver=878254498120);
+ALTER TABLE ONLY public.listing_filters ALTER COLUMN site_id SET (pg_attver=878254498120);
+ALTER TABLE ONLY public.listing_filters ALTER COLUMN listing_type SET (pg_attver=878254498120);
+ALTER TABLE ONLY public.listing_filters ALTER COLUMN params SET (pg_attver=878254498120);
+ALTER TABLE ONLY public.listing_filters ALTER COLUMN results SET (pg_attver=878254498120);
+ALTER TABLE ONLY public.listing_filters ALTER COLUMN search_id SET (pg_attver=878254498120);
+ALTER TABLE ONLY public.listing_filters ALTER COLUMN user_id SET (pg_attver=878254498120);
+ALTER TABLE ONLY public.listing_filters ALTER COLUMN user_session_token SET (pg_attver=878254498120);
+ALTER TABLE ONLY public.listing_filters ALTER COLUMN ip SET (pg_attver=878254498120);
+ALTER TABLE ONLY public.listing_filters ALTER COLUMN created_at SET (pg_attver=878254498120);
 
 
 --
@@ -315,6 +371,18 @@ CREATE TABLE public.searches (
     duration_ms integer,
     CONSTRAINT searches_ck_answered_by CHECK ((answered_by = ANY (ARRAY['AI'::text, 'CACHE'::text, 'FALLBACK'::text, 'IDENTIFIER'::text])))
 );
+ALTER TABLE ONLY public.searches ALTER COLUMN search_id SET (pg_attver=878254526824);
+ALTER TABLE ONLY public.searches ALTER COLUMN site_id SET (pg_attver=878254526824);
+ALTER TABLE ONLY public.searches ALTER COLUMN search_type SET (pg_attver=878254526824);
+ALTER TABLE ONLY public.searches ALTER COLUMN text SET (pg_attver=878254526824);
+ALTER TABLE ONLY public.searches ALTER COLUMN answered_by SET (pg_attver=878254526824);
+ALTER TABLE ONLY public.searches ALTER COLUMN params SET (pg_attver=878254526824);
+ALTER TABLE ONLY public.searches ALTER COLUMN user_id SET (pg_attver=878254526824);
+ALTER TABLE ONLY public.searches ALTER COLUMN user_session_token SET (pg_attver=878254526824);
+ALTER TABLE ONLY public.searches ALTER COLUMN ip SET (pg_attver=878254526824);
+ALTER TABLE ONLY public.searches ALTER COLUMN created_at SET (pg_attver=878254526824);
+ALTER TABLE ONLY public.searches ALTER COLUMN voice SET (pg_attver=878254526824);
+ALTER TABLE ONLY public.searches ALTER COLUMN duration_ms SET (pg_attver=878254526824);
 
 
 --
@@ -383,6 +451,38 @@ CREATE TABLE public.sent_emails (
     service_spam_complaint boolean DEFAULT false NOT NULL,
     service_spam_complaint_at timestamp with time zone
 );
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN sent_email_id SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN site_id SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN user_id SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN message_type SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service_template_id SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN from_email SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN to_email SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN subject SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service_personalization SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service_id SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN exception_caught SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN exception_type SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN exception_message SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN created_at SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN updated_at SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service_sent SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service_sent_at SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service_delivered SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service_delivered_at SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service_soft_bounced SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service_soft_bounced_at SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service_hard_bounced SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service_hard_bounced_at SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service_opened SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service_opened_at SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service_clicked SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service_clicked_at SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service_unsubscribed SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service_unsubscribed_at SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service_spam_complaint SET (pg_attver=878254559504);
+ALTER TABLE ONLY public.sent_emails ALTER COLUMN service_spam_complaint_at SET (pg_attver=878254559504);
 
 
 --
@@ -428,6 +528,29 @@ CREATE TABLE public.sent_text_messages (
     service_failed_at timestamp with time zone,
     service_read_at timestamp with time zone
 );
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN sent_text_message_id SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN site_id SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN user_id SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN service SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN message_type SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN from_phone_number SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN to_phone_number SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN message SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN service_id SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN service_status SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN exception_caught SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN exception_type SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN exception_code SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN exception_message SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN created_at SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN updated_at SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN service_queued_at SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN service_sending_at SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN service_sent_at SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN service_delivered_at SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN service_undelivered_at SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN service_failed_at SET (pg_attver=878254612576);
+ALTER TABLE ONLY public.sent_text_messages ALTER COLUMN service_read_at SET (pg_attver=878254612576);
 
 
 --
@@ -460,6 +583,16 @@ CREATE TABLE public.user_actions (
     user_session_token text,
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
+ALTER TABLE ONLY public.user_actions ALTER COLUMN user_action_id SET (pg_attver=878254648072);
+ALTER TABLE ONLY public.user_actions ALTER COLUMN site_id SET (pg_attver=878254648072);
+ALTER TABLE ONLY public.user_actions ALTER COLUMN user_id SET (pg_attver=878254648072);
+ALTER TABLE ONLY public.user_actions ALTER COLUMN action SET (pg_attver=878254648072);
+ALTER TABLE ONLY public.user_actions ALTER COLUMN success SET (pg_attver=878254648072);
+ALTER TABLE ONLY public.user_actions ALTER COLUMN failure_reason SET (pg_attver=878254648072);
+ALTER TABLE ONLY public.user_actions ALTER COLUMN note SET (pg_attver=878254648072);
+ALTER TABLE ONLY public.user_actions ALTER COLUMN ip SET (pg_attver=878254648072);
+ALTER TABLE ONLY public.user_actions ALTER COLUMN user_session_token SET (pg_attver=878254648072);
+ALTER TABLE ONLY public.user_actions ALTER COLUMN created_at SET (pg_attver=878254648072);
 
 
 --
@@ -503,6 +636,27 @@ CREATE TABLE public.user_sessions (
     mobile boolean,
     browser_bot boolean DEFAULT false NOT NULL
 );
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN user_session_id SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN token SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN site_id SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN user_id SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN ip SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN http_referer SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN http_user_agent SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN opening_url SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN city SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN region SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN country SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN created_at SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN bot_checked SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN bot SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN browser_checked SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN browser_name SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN browser_version SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN platform SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN device_type SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN mobile SET (pg_attver=878254675688);
+ALTER TABLE ONLY public.user_sessions ALTER COLUMN browser_bot SET (pg_attver=878254675688);
 
 
 --
@@ -534,6 +688,15 @@ CREATE TABLE public.versions (
     created_at timestamp with time zone,
     whodunnit_type character varying
 );
+ALTER TABLE ONLY public.versions ALTER COLUMN id SET (pg_attver=878254708928);
+ALTER TABLE ONLY public.versions ALTER COLUMN item_type SET (pg_attver=878254708928);
+ALTER TABLE ONLY public.versions ALTER COLUMN item_id SET (pg_attver=878254708928);
+ALTER TABLE ONLY public.versions ALTER COLUMN event SET (pg_attver=878254708928);
+ALTER TABLE ONLY public.versions ALTER COLUMN whodunnit SET (pg_attver=878254708928);
+ALTER TABLE ONLY public.versions ALTER COLUMN object SET (pg_attver=878254708928);
+ALTER TABLE ONLY public.versions ALTER COLUMN object_changes SET (pg_attver=878254708928);
+ALTER TABLE ONLY public.versions ALTER COLUMN created_at SET (pg_attver=878254708928);
+ALTER TABLE ONLY public.versions ALTER COLUMN whodunnit_type SET (pg_attver=878254708928);
 
 
 --
@@ -1045,5 +1208,5 @@ ALTER TABLE ONLY public.employee_sessions
 -- PostgreSQL database dump complete
 --
 
-\unrestrict KIiQfbuZG7fgGcYbNuh6TCCR58V4CH8ODaDMdbPxyobt7yI84gUKNTTBKxA4Yo9
+\unrestrict VBrEtYbHCCcd9U9kb5OqQOFzWeiMHAgvZ8yS5KDcvUdJdRvosfLQUwmHdsTjVm0
 

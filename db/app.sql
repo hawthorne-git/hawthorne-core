@@ -2,9 +2,9 @@
 -- PostgreSQL database dump
 --
 
-\restrict HqV8aESmVPURILd4Omz715r1EJurUXaKe3vdAskVrGraCyyLE9NTixq2az1ELJe
+\restrict CUSFLFb21GGZakeLxolPHcuc6SF9M6kMs2pcnkYKjNPPbYdXElCuzObeLWD7fhV
 
--- Dumped from database version 18.4 (Debian 18.4-1.pgdg12+1)
+-- Dumped from database version 18.7 (Debian 18.7-1.pgdg12+5)
 -- Dumped by pg_dump version 18.4
 
 SET statement_timeout = 0;
@@ -185,6 +185,12 @@ CREATE TABLE public.active_storage_attachments (
     blob_id bigint NOT NULL,
     created_at timestamp(6) without time zone NOT NULL
 );
+ALTER TABLE ONLY public.active_storage_attachments ALTER COLUMN id SET (pg_attver=877008062664);
+ALTER TABLE ONLY public.active_storage_attachments ALTER COLUMN name SET (pg_attver=877008062664);
+ALTER TABLE ONLY public.active_storage_attachments ALTER COLUMN record_type SET (pg_attver=877008062664);
+ALTER TABLE ONLY public.active_storage_attachments ALTER COLUMN record_id SET (pg_attver=877008062664);
+ALTER TABLE ONLY public.active_storage_attachments ALTER COLUMN blob_id SET (pg_attver=877008062664);
+ALTER TABLE ONLY public.active_storage_attachments ALTER COLUMN created_at SET (pg_attver=877008062664);
 
 
 --
@@ -221,6 +227,15 @@ CREATE TABLE public.active_storage_blobs (
     checksum character varying,
     created_at timestamp(6) without time zone NOT NULL
 );
+ALTER TABLE ONLY public.active_storage_blobs ALTER COLUMN id SET (pg_attver=877008114368);
+ALTER TABLE ONLY public.active_storage_blobs ALTER COLUMN key SET (pg_attver=877008114368);
+ALTER TABLE ONLY public.active_storage_blobs ALTER COLUMN filename SET (pg_attver=877008114368);
+ALTER TABLE ONLY public.active_storage_blobs ALTER COLUMN content_type SET (pg_attver=877008114368);
+ALTER TABLE ONLY public.active_storage_blobs ALTER COLUMN metadata SET (pg_attver=877008114368);
+ALTER TABLE ONLY public.active_storage_blobs ALTER COLUMN service_name SET (pg_attver=877008114368);
+ALTER TABLE ONLY public.active_storage_blobs ALTER COLUMN byte_size SET (pg_attver=877008114368);
+ALTER TABLE ONLY public.active_storage_blobs ALTER COLUMN checksum SET (pg_attver=877008114368);
+ALTER TABLE ONLY public.active_storage_blobs ALTER COLUMN created_at SET (pg_attver=877008114368);
 
 
 --
@@ -251,6 +266,9 @@ CREATE TABLE public.active_storage_variant_records (
     blob_id bigint NOT NULL,
     variation_digest character varying NOT NULL
 );
+ALTER TABLE ONLY public.active_storage_variant_records ALTER COLUMN id SET (pg_attver=877008138024);
+ALTER TABLE ONLY public.active_storage_variant_records ALTER COLUMN blob_id SET (pg_attver=877008138024);
+ALTER TABLE ONLY public.active_storage_variant_records ALTER COLUMN variation_digest SET (pg_attver=877008138024);
 
 
 --
@@ -298,6 +316,26 @@ CREATE TABLE public.artists (
     twitter_url text,
     v2_attrs jsonb
 );
+ALTER TABLE ONLY public.artists ALTER COLUMN artist_id SET (pg_attver=877008156792);
+ALTER TABLE ONLY public.artists ALTER COLUMN handle SET (pg_attver=877008156792);
+ALTER TABLE ONLY public.artists ALTER COLUMN created_at SET (pg_attver=877008156792);
+ALTER TABLE ONLY public.artists ALTER COLUMN updated_at SET (pg_attver=877008156792);
+ALTER TABLE ONLY public.artists ALTER COLUMN deleted SET (pg_attver=877008156792);
+ALTER TABLE ONLY public.artists ALTER COLUMN deleted_at SET (pg_attver=877008156792);
+ALTER TABLE ONLY public.artists ALTER COLUMN token SET (pg_attver=877008156792);
+ALTER TABLE ONLY public.artists ALTER COLUMN studio SET (pg_attver=877008156792);
+ALTER TABLE ONLY public.artists ALTER COLUMN website_url SET (pg_attver=877008156792);
+ALTER TABLE ONLY public.artists ALTER COLUMN blog_url SET (pg_attver=877008156792);
+ALTER TABLE ONLY public.artists ALTER COLUMN instagram_url SET (pg_attver=877008156792);
+ALTER TABLE ONLY public.artists ALTER COLUMN facebook_url SET (pg_attver=877008156792);
+ALTER TABLE ONLY public.artists ALTER COLUMN pinterest_url SET (pg_attver=877008156792);
+ALTER TABLE ONLY public.artists ALTER COLUMN youtube_url SET (pg_attver=877008156792);
+ALTER TABLE ONLY public.artists ALTER COLUMN tiktok_url SET (pg_attver=877008156792);
+ALTER TABLE ONLY public.artists ALTER COLUMN bio_description SET (pg_attver=877008156792);
+ALTER TABLE ONLY public.artists ALTER COLUMN bio_image_id SET (pg_attver=877008156792);
+ALTER TABLE ONLY public.artists ALTER COLUMN hero_image_id SET (pg_attver=877008156792);
+ALTER TABLE ONLY public.artists ALTER COLUMN twitter_url SET (pg_attver=877008156792);
+ALTER TABLE ONLY public.artists ALTER COLUMN v2_attrs SET (pg_attver=877008156792);
 
 
 --
@@ -329,6 +367,15 @@ CREATE TABLE public.collections (
     v2_attrs jsonb,
     description text
 );
+ALTER TABLE ONLY public.collections ALTER COLUMN collection_id SET (pg_attver=877008195728);
+ALTER TABLE ONLY public.collections ALTER COLUMN handle SET (pg_attver=877008195728);
+ALTER TABLE ONLY public.collections ALTER COLUMN created_at SET (pg_attver=877008195728);
+ALTER TABLE ONLY public.collections ALTER COLUMN updated_at SET (pg_attver=877008195728);
+ALTER TABLE ONLY public.collections ALTER COLUMN deleted SET (pg_attver=877008195728);
+ALTER TABLE ONLY public.collections ALTER COLUMN deleted_at SET (pg_attver=877008195728);
+ALTER TABLE ONLY public.collections ALTER COLUMN token SET (pg_attver=877008195728);
+ALTER TABLE ONLY public.collections ALTER COLUMN v2_attrs SET (pg_attver=877008195728);
+ALTER TABLE ONLY public.collections ALTER COLUMN description SET (pg_attver=877008195728);
 
 
 --
@@ -362,6 +409,17 @@ CREATE TABLE public.countries (
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
+ALTER TABLE ONLY public.countries ALTER COLUMN country_id SET (pg_attver=877008222352);
+ALTER TABLE ONLY public.countries ALTER COLUMN handle SET (pg_attver=877008222352);
+ALTER TABLE ONLY public.countries ALTER COLUMN code_alpha2 SET (pg_attver=877008222352);
+ALTER TABLE ONLY public.countries ALTER COLUMN code_alpha3 SET (pg_attver=877008222352);
+ALTER TABLE ONLY public.countries ALTER COLUMN code_numeric SET (pg_attver=877008222352);
+ALTER TABLE ONLY public.countries ALTER COLUMN ship_to SET (pg_attver=877008222352);
+ALTER TABLE ONLY public.countries ALTER COLUMN deleted SET (pg_attver=877008222352);
+ALTER TABLE ONLY public.countries ALTER COLUMN deleted_at SET (pg_attver=877008222352);
+ALTER TABLE ONLY public.countries ALTER COLUMN collect_tax SET (pg_attver=877008222352);
+ALTER TABLE ONLY public.countries ALTER COLUMN created_at SET (pg_attver=877008222352);
+ALTER TABLE ONLY public.countries ALTER COLUMN updated_at SET (pg_attver=877008222352);
 
 
 --
@@ -395,6 +453,16 @@ CREATE TABLE public.document_types (
     allows_multiple boolean DEFAULT false NOT NULL,
     CONSTRAINT document_types_ck_content_types CHECK ((cardinality(content_types) > 0))
 );
+ALTER TABLE ONLY public.document_types ALTER COLUMN document_type_id SET (pg_attver=877008253080);
+ALTER TABLE ONLY public.document_types ALTER COLUMN handle SET (pg_attver=877008253080);
+ALTER TABLE ONLY public.document_types ALTER COLUMN slug SET (pg_attver=877008253080);
+ALTER TABLE ONLY public.document_types ALTER COLUMN content_types SET (pg_attver=877008253080);
+ALTER TABLE ONLY public.document_types ALTER COLUMN shown_to_shoppers SET (pg_attver=877008253080);
+ALTER TABLE ONLY public.document_types ALTER COLUMN created_at SET (pg_attver=877008253080);
+ALTER TABLE ONLY public.document_types ALTER COLUMN updated_at SET (pg_attver=877008253080);
+ALTER TABLE ONLY public.document_types ALTER COLUMN deleted SET (pg_attver=877008253080);
+ALTER TABLE ONLY public.document_types ALTER COLUMN deleted_at SET (pg_attver=877008253080);
+ALTER TABLE ONLY public.document_types ALTER COLUMN allows_multiple SET (pg_attver=877008253080);
 
 
 --
@@ -478,6 +546,24 @@ CREATE TABLE public.documents (
     summary_ai_model_prompt_id bigint,
     update_summary_with_ai boolean DEFAULT true NOT NULL
 );
+ALTER TABLE ONLY public.documents ALTER COLUMN document_id SET (pg_attver=877008287960);
+ALTER TABLE ONLY public.documents ALTER COLUMN created_at SET (pg_attver=877008287960);
+ALTER TABLE ONLY public.documents ALTER COLUMN updated_at SET (pg_attver=877008287960);
+ALTER TABLE ONLY public.documents ALTER COLUMN deleted SET (pg_attver=877008287960);
+ALTER TABLE ONLY public.documents ALTER COLUMN deleted_at SET (pg_attver=877008287960);
+ALTER TABLE ONLY public.documents ALTER COLUMN document_type_id SET (pg_attver=877008287960);
+ALTER TABLE ONLY public.documents ALTER COLUMN token SET (pg_attver=877008287960);
+ALTER TABLE ONLY public.documents ALTER COLUMN file_key SET (pg_attver=877008287960);
+ALTER TABLE ONLY public.documents ALTER COLUMN active_storage_blob_id SET (pg_attver=877008287960);
+ALTER TABLE ONLY public.documents ALTER COLUMN content_type SET (pg_attver=877008287960);
+ALTER TABLE ONLY public.documents ALTER COLUMN byte_size SET (pg_attver=877008287960);
+ALTER TABLE ONLY public.documents ALTER COLUMN file_version SET (pg_attver=877008287960);
+ALTER TABLE ONLY public.documents ALTER COLUMN title SET (pg_attver=877008287960);
+ALTER TABLE ONLY public.documents ALTER COLUMN source_url SET (pg_attver=877008287960);
+ALTER TABLE ONLY public.documents ALTER COLUMN summary SET (pg_attver=877008287960);
+ALTER TABLE ONLY public.documents ALTER COLUMN summary_attrs SET (pg_attver=877008287960);
+ALTER TABLE ONLY public.documents ALTER COLUMN summary_ai_model_prompt_id SET (pg_attver=877008287960);
+ALTER TABLE ONLY public.documents ALTER COLUMN update_summary_with_ai SET (pg_attver=877008287960);
 
 
 --
@@ -550,6 +636,14 @@ CREATE TABLE public.image_presets (
     deleted boolean DEFAULT false NOT NULL,
     deleted_at timestamp with time zone
 );
+ALTER TABLE ONLY public.image_presets ALTER COLUMN image_preset_id SET (pg_attver=877008321632);
+ALTER TABLE ONLY public.image_presets ALTER COLUMN handle SET (pg_attver=877008321632);
+ALTER TABLE ONLY public.image_presets ALTER COLUMN widths SET (pg_attver=877008321632);
+ALTER TABLE ONLY public.image_presets ALTER COLUMN sizes SET (pg_attver=877008321632);
+ALTER TABLE ONLY public.image_presets ALTER COLUMN created_at SET (pg_attver=877008321632);
+ALTER TABLE ONLY public.image_presets ALTER COLUMN updated_at SET (pg_attver=877008321632);
+ALTER TABLE ONLY public.image_presets ALTER COLUMN deleted SET (pg_attver=877008321632);
+ALTER TABLE ONLY public.image_presets ALTER COLUMN deleted_at SET (pg_attver=877008321632);
 
 
 --
@@ -580,6 +674,14 @@ CREATE TABLE public.image_types (
     image_preset_id bigint NOT NULL,
     slug text
 );
+ALTER TABLE ONLY public.image_types ALTER COLUMN image_type_id SET (pg_attver=877008355208);
+ALTER TABLE ONLY public.image_types ALTER COLUMN handle SET (pg_attver=877008355208);
+ALTER TABLE ONLY public.image_types ALTER COLUMN created_at SET (pg_attver=877008355208);
+ALTER TABLE ONLY public.image_types ALTER COLUMN updated_at SET (pg_attver=877008355208);
+ALTER TABLE ONLY public.image_types ALTER COLUMN deleted SET (pg_attver=877008355208);
+ALTER TABLE ONLY public.image_types ALTER COLUMN deleted_at SET (pg_attver=877008355208);
+ALTER TABLE ONLY public.image_types ALTER COLUMN image_preset_id SET (pg_attver=877008355208);
+ALTER TABLE ONLY public.image_types ALTER COLUMN slug SET (pg_attver=877008355208);
 
 
 --
@@ -623,6 +725,27 @@ CREATE TABLE public.images (
     visual_description_ai_model_prompt_id bigint,
     update_visual_description_with_ai boolean DEFAULT true NOT NULL
 );
+ALTER TABLE ONLY public.images ALTER COLUMN image_id SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN created_at SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN updated_at SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN deleted SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN deleted_at SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN image_type_id SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN token SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN file_key SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN active_storage_blob_id SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN content_type SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN byte_size SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN width SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN height SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN alt_text SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN file_version SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN alt_text_ai_model_prompt_id SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN update_alt_text_with_ai SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN visual_description SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN visual_attrs SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN visual_description_ai_model_prompt_id SET (pg_attver=877008384224);
+ALTER TABLE ONLY public.images ALTER COLUMN update_visual_description_with_ai SET (pg_attver=877008384224);
 
 
 --
@@ -682,6 +805,15 @@ CREATE TABLE public.marketplaces (
     margin_multiplier numeric(4,3) DEFAULT 1.000 NOT NULL,
     shipping_loss_per_100_grams numeric(4,2) DEFAULT 0.00 NOT NULL
 );
+ALTER TABLE ONLY public.marketplaces ALTER COLUMN marketplace_id SET (pg_attver=877008422704);
+ALTER TABLE ONLY public.marketplaces ALTER COLUMN handle SET (pg_attver=877008422704);
+ALTER TABLE ONLY public.marketplaces ALTER COLUMN created_at SET (pg_attver=877008422704);
+ALTER TABLE ONLY public.marketplaces ALTER COLUMN updated_at SET (pg_attver=877008422704);
+ALTER TABLE ONLY public.marketplaces ALTER COLUMN deleted SET (pg_attver=877008422704);
+ALTER TABLE ONLY public.marketplaces ALTER COLUMN deleted_at SET (pg_attver=877008422704);
+ALTER TABLE ONLY public.marketplaces ALTER COLUMN transaction_rate SET (pg_attver=877008422704);
+ALTER TABLE ONLY public.marketplaces ALTER COLUMN margin_multiplier SET (pg_attver=877008422704);
+ALTER TABLE ONLY public.marketplaces ALTER COLUMN shipping_loss_per_100_grams SET (pg_attver=877008422704);
 
 
 --
@@ -712,6 +844,14 @@ CREATE TABLE public.page_block_types (
     content_attrs text[] NOT NULL,
     required_content_attrs text[] NOT NULL
 );
+ALTER TABLE ONLY public.page_block_types ALTER COLUMN page_block_type_id SET (pg_attver=877008452880);
+ALTER TABLE ONLY public.page_block_types ALTER COLUMN handle SET (pg_attver=877008452880);
+ALTER TABLE ONLY public.page_block_types ALTER COLUMN created_at SET (pg_attver=877008452880);
+ALTER TABLE ONLY public.page_block_types ALTER COLUMN updated_at SET (pg_attver=877008452880);
+ALTER TABLE ONLY public.page_block_types ALTER COLUMN deleted SET (pg_attver=877008452880);
+ALTER TABLE ONLY public.page_block_types ALTER COLUMN deleted_at SET (pg_attver=877008452880);
+ALTER TABLE ONLY public.page_block_types ALTER COLUMN content_attrs SET (pg_attver=877008452880);
+ALTER TABLE ONLY public.page_block_types ALTER COLUMN required_content_attrs SET (pg_attver=877008452880);
 
 
 --
@@ -743,6 +883,15 @@ CREATE TABLE public.page_layouts (
     deleted_at timestamp with time zone,
     published boolean NOT NULL
 );
+ALTER TABLE ONLY public.page_layouts ALTER COLUMN page_layout_id SET (pg_attver=877008480040);
+ALTER TABLE ONLY public.page_layouts ALTER COLUMN site_id SET (pg_attver=877008480040);
+ALTER TABLE ONLY public.page_layouts ALTER COLUMN page_type_id SET (pg_attver=877008480040);
+ALTER TABLE ONLY public.page_layouts ALTER COLUMN page_id SET (pg_attver=877008480040);
+ALTER TABLE ONLY public.page_layouts ALTER COLUMN created_at SET (pg_attver=877008480040);
+ALTER TABLE ONLY public.page_layouts ALTER COLUMN updated_at SET (pg_attver=877008480040);
+ALTER TABLE ONLY public.page_layouts ALTER COLUMN deleted SET (pg_attver=877008480040);
+ALTER TABLE ONLY public.page_layouts ALTER COLUMN deleted_at SET (pg_attver=877008480040);
+ALTER TABLE ONLY public.page_layouts ALTER COLUMN published SET (pg_attver=877008480040);
 
 
 --
@@ -775,6 +924,16 @@ CREATE TABLE public.page_sections (
     deleted boolean DEFAULT false NOT NULL,
     deleted_at timestamp with time zone
 );
+ALTER TABLE ONLY public.page_sections ALTER COLUMN page_section_id SET (pg_attver=877008500920);
+ALTER TABLE ONLY public.page_sections ALTER COLUMN page_layout_id SET (pg_attver=877008500920);
+ALTER TABLE ONLY public.page_sections ALTER COLUMN page_block_type_id SET (pg_attver=877008500920);
+ALTER TABLE ONLY public.page_sections ALTER COLUMN "position" SET (pg_attver=877008500920);
+ALTER TABLE ONLY public.page_sections ALTER COLUMN content_attrs SET (pg_attver=877008500920);
+ALTER TABLE ONLY public.page_sections ALTER COLUMN ui_attrs SET (pg_attver=877008500920);
+ALTER TABLE ONLY public.page_sections ALTER COLUMN created_at SET (pg_attver=877008500920);
+ALTER TABLE ONLY public.page_sections ALTER COLUMN updated_at SET (pg_attver=877008500920);
+ALTER TABLE ONLY public.page_sections ALTER COLUMN deleted SET (pg_attver=877008500920);
+ALTER TABLE ONLY public.page_sections ALTER COLUMN deleted_at SET (pg_attver=877008500920);
 
 
 --
@@ -803,6 +962,12 @@ CREATE TABLE public.page_types (
     deleted boolean DEFAULT false NOT NULL,
     deleted_at timestamp with time zone
 );
+ALTER TABLE ONLY public.page_types ALTER COLUMN page_type_id SET (pg_attver=877008531176);
+ALTER TABLE ONLY public.page_types ALTER COLUMN handle SET (pg_attver=877008531176);
+ALTER TABLE ONLY public.page_types ALTER COLUMN created_at SET (pg_attver=877008531176);
+ALTER TABLE ONLY public.page_types ALTER COLUMN updated_at SET (pg_attver=877008531176);
+ALTER TABLE ONLY public.page_types ALTER COLUMN deleted SET (pg_attver=877008531176);
+ALTER TABLE ONLY public.page_types ALTER COLUMN deleted_at SET (pg_attver=877008531176);
 
 
 --
@@ -833,6 +998,14 @@ CREATE TABLE public.product_attrs (
     key text NOT NULL,
     data_type public.product_attr_data_type NOT NULL
 );
+ALTER TABLE ONLY public.product_attrs ALTER COLUMN product_attr_id SET (pg_attver=877008554560);
+ALTER TABLE ONLY public.product_attrs ALTER COLUMN created_at SET (pg_attver=877008554560);
+ALTER TABLE ONLY public.product_attrs ALTER COLUMN updated_at SET (pg_attver=877008554560);
+ALTER TABLE ONLY public.product_attrs ALTER COLUMN deleted SET (pg_attver=877008554560);
+ALTER TABLE ONLY public.product_attrs ALTER COLUMN deleted_at SET (pg_attver=877008554560);
+ALTER TABLE ONLY public.product_attrs ALTER COLUMN handle SET (pg_attver=877008554560);
+ALTER TABLE ONLY public.product_attrs ALTER COLUMN key SET (pg_attver=877008554560);
+ALTER TABLE ONLY public.product_attrs ALTER COLUMN data_type SET (pg_attver=877008554560);
 
 
 --
@@ -863,6 +1036,14 @@ CREATE TABLE public.product_documents (
     document_id bigint NOT NULL,
     order_nbr smallint DEFAULT 0 NOT NULL
 );
+ALTER TABLE ONLY public.product_documents ALTER COLUMN product_document_id SET (pg_attver=877008584768);
+ALTER TABLE ONLY public.product_documents ALTER COLUMN created_at SET (pg_attver=877008584768);
+ALTER TABLE ONLY public.product_documents ALTER COLUMN updated_at SET (pg_attver=877008584768);
+ALTER TABLE ONLY public.product_documents ALTER COLUMN deleted SET (pg_attver=877008584768);
+ALTER TABLE ONLY public.product_documents ALTER COLUMN deleted_at SET (pg_attver=877008584768);
+ALTER TABLE ONLY public.product_documents ALTER COLUMN product_id SET (pg_attver=877008584768);
+ALTER TABLE ONLY public.product_documents ALTER COLUMN document_id SET (pg_attver=877008584768);
+ALTER TABLE ONLY public.product_documents ALTER COLUMN order_nbr SET (pg_attver=877008584768);
 
 
 --
@@ -892,6 +1073,13 @@ CREATE TABLE public.product_embeddings (
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
+ALTER TABLE ONLY public.product_embeddings ALTER COLUMN product_embedding_id SET (pg_attver=877008605136);
+ALTER TABLE ONLY public.product_embeddings ALTER COLUMN product_id SET (pg_attver=877008605136);
+ALTER TABLE ONLY public.product_embeddings ALTER COLUMN model SET (pg_attver=877008605136);
+ALTER TABLE ONLY public.product_embeddings ALTER COLUMN embedding SET (pg_attver=877008605136);
+ALTER TABLE ONLY public.product_embeddings ALTER COLUMN source_digest SET (pg_attver=877008605136);
+ALTER TABLE ONLY public.product_embeddings ALTER COLUMN created_at SET (pg_attver=877008605136);
+ALTER TABLE ONLY public.product_embeddings ALTER COLUMN updated_at SET (pg_attver=877008605136);
 
 
 --
@@ -943,6 +1131,14 @@ CREATE TABLE public.product_images (
     image_id bigint NOT NULL,
     order_nbr smallint DEFAULT 0 NOT NULL
 );
+ALTER TABLE ONLY public.product_images ALTER COLUMN product_image_id SET (pg_attver=877008631568);
+ALTER TABLE ONLY public.product_images ALTER COLUMN created_at SET (pg_attver=877008631568);
+ALTER TABLE ONLY public.product_images ALTER COLUMN updated_at SET (pg_attver=877008631568);
+ALTER TABLE ONLY public.product_images ALTER COLUMN deleted SET (pg_attver=877008631568);
+ALTER TABLE ONLY public.product_images ALTER COLUMN deleted_at SET (pg_attver=877008631568);
+ALTER TABLE ONLY public.product_images ALTER COLUMN product_id SET (pg_attver=877008631568);
+ALTER TABLE ONLY public.product_images ALTER COLUMN image_id SET (pg_attver=877008631568);
+ALTER TABLE ONLY public.product_images ALTER COLUMN order_nbr SET (pg_attver=877008631568);
 
 
 --
@@ -974,6 +1170,15 @@ CREATE TABLE public.product_type_attr_options (
     order_nbr smallint DEFAULT 0 NOT NULL,
     value text NOT NULL
 );
+ALTER TABLE ONLY public.product_type_attr_options ALTER COLUMN product_type_attr_option_id SET (pg_attver=877008653536);
+ALTER TABLE ONLY public.product_type_attr_options ALTER COLUMN created_at SET (pg_attver=877008653536);
+ALTER TABLE ONLY public.product_type_attr_options ALTER COLUMN updated_at SET (pg_attver=877008653536);
+ALTER TABLE ONLY public.product_type_attr_options ALTER COLUMN deleted SET (pg_attver=877008653536);
+ALTER TABLE ONLY public.product_type_attr_options ALTER COLUMN deleted_at SET (pg_attver=877008653536);
+ALTER TABLE ONLY public.product_type_attr_options ALTER COLUMN product_type_attr_id SET (pg_attver=877008653536);
+ALTER TABLE ONLY public.product_type_attr_options ALTER COLUMN handle SET (pg_attver=877008653536);
+ALTER TABLE ONLY public.product_type_attr_options ALTER COLUMN order_nbr SET (pg_attver=877008653536);
+ALTER TABLE ONLY public.product_type_attr_options ALTER COLUMN value SET (pg_attver=877008653536);
 
 
 --
@@ -1007,6 +1212,17 @@ CREATE TABLE public.product_type_attrs (
     reference_table text,
     order_nbr smallint DEFAULT 0 NOT NULL
 );
+ALTER TABLE ONLY public.product_type_attrs ALTER COLUMN product_type_attr_id SET (pg_attver=877008685648);
+ALTER TABLE ONLY public.product_type_attrs ALTER COLUMN created_at SET (pg_attver=877008685648);
+ALTER TABLE ONLY public.product_type_attrs ALTER COLUMN updated_at SET (pg_attver=877008685648);
+ALTER TABLE ONLY public.product_type_attrs ALTER COLUMN deleted SET (pg_attver=877008685648);
+ALTER TABLE ONLY public.product_type_attrs ALTER COLUMN deleted_at SET (pg_attver=877008685648);
+ALTER TABLE ONLY public.product_type_attrs ALTER COLUMN product_type_id SET (pg_attver=877008685648);
+ALTER TABLE ONLY public.product_type_attrs ALTER COLUMN product_attr_id SET (pg_attver=877008685648);
+ALTER TABLE ONLY public.product_type_attrs ALTER COLUMN unit SET (pg_attver=877008685648);
+ALTER TABLE ONLY public.product_type_attrs ALTER COLUMN required SET (pg_attver=877008685648);
+ALTER TABLE ONLY public.product_type_attrs ALTER COLUMN reference_table SET (pg_attver=877008685648);
+ALTER TABLE ONLY public.product_type_attrs ALTER COLUMN order_nbr SET (pg_attver=877008685648);
 
 
 --
@@ -1039,6 +1255,16 @@ CREATE TABLE public.product_types (
     waste_rate numeric(4,3) DEFAULT 0.000 NOT NULL,
     abbreviation text
 );
+ALTER TABLE ONLY public.product_types ALTER COLUMN product_type_id SET (pg_attver=877008722352);
+ALTER TABLE ONLY public.product_types ALTER COLUMN created_at SET (pg_attver=877008722352);
+ALTER TABLE ONLY public.product_types ALTER COLUMN updated_at SET (pg_attver=877008722352);
+ALTER TABLE ONLY public.product_types ALTER COLUMN deleted SET (pg_attver=877008722352);
+ALTER TABLE ONLY public.product_types ALTER COLUMN deleted_at SET (pg_attver=877008722352);
+ALTER TABLE ONLY public.product_types ALTER COLUMN handle SET (pg_attver=877008722352);
+ALTER TABLE ONLY public.product_types ALTER COLUMN processing_cost_per_unit SET (pg_attver=877008722352);
+ALTER TABLE ONLY public.product_types ALTER COLUMN unit_as_fraction SET (pg_attver=877008722352);
+ALTER TABLE ONLY public.product_types ALTER COLUMN waste_rate SET (pg_attver=877008722352);
+ALTER TABLE ONLY public.product_types ALTER COLUMN abbreviation SET (pg_attver=877008722352);
 
 
 --
@@ -1098,6 +1324,40 @@ CREATE TABLE public.products (
     CONSTRAINT pick_nbr_required_with_pick_location CHECK (((pick_location_id IS NULL) OR (pick_nbr IS NOT NULL))),
     CONSTRAINT pull_nbr_required_with_pull_location CHECK (((pull_location_id IS NULL) OR (pull_nbr IS NOT NULL)))
 );
+ALTER TABLE ONLY public.products ALTER COLUMN product_id SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN created_at SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN updated_at SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN deleted SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN deleted_at SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN supplier_id SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN artist_id SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN sale_price SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN supplier_sku SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN inventory_on_hand SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN inventory_reserved SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN inventory_on_order SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN inventory_confirmed SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN token SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN gtin SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN gtin_source SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN retired_by_supplier SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN retired_by_hawthorne SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN product_type_id SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN description SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN pull_location_id SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN pick_location_id SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN pull_nbr SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN pick_nbr SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN min_inventory_to_stock SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN v2_attrs SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN handle SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN supplier_product_profile_id SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN attrs SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN search_text SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN search_text_ai_model_prompt_id SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN search_text_source_digest SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN update_search_text_with_ai SET (pg_attver=877008753472);
+ALTER TABLE ONLY public.products ALTER COLUMN search_vector SET (pg_attver=877008753472);
 
 
 --
@@ -1174,6 +1434,24 @@ CREATE TABLE public.sites (
     checkout boolean DEFAULT true NOT NULL,
     account_group public.account_group DEFAULT 'HAWTHORNE'::public.account_group NOT NULL
 );
+ALTER TABLE ONLY public.sites ALTER COLUMN site_id SET (pg_attver=877008820944);
+ALTER TABLE ONLY public.sites ALTER COLUMN handle SET (pg_attver=877008820944);
+ALTER TABLE ONLY public.sites ALTER COLUMN header_version SET (pg_attver=877008820944);
+ALTER TABLE ONLY public.sites ALTER COLUMN footer_version SET (pg_attver=877008820944);
+ALTER TABLE ONLY public.sites ALTER COLUMN deleted SET (pg_attver=877008820944);
+ALTER TABLE ONLY public.sites ALTER COLUMN created_at SET (pg_attver=877008820944);
+ALTER TABLE ONLY public.sites ALTER COLUMN updated_at SET (pg_attver=877008820944);
+ALTER TABLE ONLY public.sites ALTER COLUMN announcement_attrs SET (pg_attver=877008820944);
+ALTER TABLE ONLY public.sites ALTER COLUMN deleted_at SET (pg_attver=877008820944);
+ALTER TABLE ONLY public.sites ALTER COLUMN abbreviation SET (pg_attver=877008820944);
+ALTER TABLE ONLY public.sites ALTER COLUMN mailer_send_domain_id SET (pg_attver=877008820944);
+ALTER TABLE ONLY public.sites ALTER COLUMN mailer_send_webhook_secret SET (pg_attver=877008820944);
+ALTER TABLE ONLY public.sites ALTER COLUMN mailer_send_welcome_template_id SET (pg_attver=877008820944);
+ALTER TABLE ONLY public.sites ALTER COLUMN contact_email SET (pg_attver=877008820944);
+ALTER TABLE ONLY public.sites ALTER COLUMN email_from_tagline SET (pg_attver=877008820944);
+ALTER TABLE ONLY public.sites ALTER COLUMN env_handle SET (pg_attver=877008820944);
+ALTER TABLE ONLY public.sites ALTER COLUMN checkout SET (pg_attver=877008820944);
+ALTER TABLE ONLY public.sites ALTER COLUMN account_group SET (pg_attver=877008820944);
 
 
 --
@@ -1204,6 +1482,14 @@ CREATE TABLE public.supplier_pages (
     product_type_id bigint NOT NULL,
     hero_image_id bigint
 );
+ALTER TABLE ONLY public.supplier_pages ALTER COLUMN supplier_page_id SET (pg_attver=877008860448);
+ALTER TABLE ONLY public.supplier_pages ALTER COLUMN created_at SET (pg_attver=877008860448);
+ALTER TABLE ONLY public.supplier_pages ALTER COLUMN updated_at SET (pg_attver=877008860448);
+ALTER TABLE ONLY public.supplier_pages ALTER COLUMN deleted SET (pg_attver=877008860448);
+ALTER TABLE ONLY public.supplier_pages ALTER COLUMN deleted_at SET (pg_attver=877008860448);
+ALTER TABLE ONLY public.supplier_pages ALTER COLUMN supplier_id SET (pg_attver=877008860448);
+ALTER TABLE ONLY public.supplier_pages ALTER COLUMN product_type_id SET (pg_attver=877008860448);
+ALTER TABLE ONLY public.supplier_pages ALTER COLUMN hero_image_id SET (pg_attver=877008860448);
 
 
 --
@@ -1266,6 +1552,18 @@ CREATE TABLE public.supplier_product_profile_prices (
     member_price numeric(8,2),
     preorder_discount numeric(3,2)
 );
+ALTER TABLE ONLY public.supplier_product_profile_prices ALTER COLUMN supplier_product_profile_price_id SET (pg_attver=877008881712);
+ALTER TABLE ONLY public.supplier_product_profile_prices ALTER COLUMN created_at SET (pg_attver=877008881712);
+ALTER TABLE ONLY public.supplier_product_profile_prices ALTER COLUMN updated_at SET (pg_attver=877008881712);
+ALTER TABLE ONLY public.supplier_product_profile_prices ALTER COLUMN deleted SET (pg_attver=877008881712);
+ALTER TABLE ONLY public.supplier_product_profile_prices ALTER COLUMN deleted_at SET (pg_attver=877008881712);
+ALTER TABLE ONLY public.supplier_product_profile_prices ALTER COLUMN supplier_product_profile_id SET (pg_attver=877008881712);
+ALTER TABLE ONLY public.supplier_product_profile_prices ALTER COLUMN marketplace_id SET (pg_attver=877008881712);
+ALTER TABLE ONLY public.supplier_product_profile_prices ALTER COLUMN price SET (pg_attver=877008881712);
+ALTER TABLE ONLY public.supplier_product_profile_prices ALTER COLUMN calculated_price SET (pg_attver=877008881712);
+ALTER TABLE ONLY public.supplier_product_profile_prices ALTER COLUMN override_calculated_price SET (pg_attver=877008881712);
+ALTER TABLE ONLY public.supplier_product_profile_prices ALTER COLUMN member_price SET (pg_attver=877008881712);
+ALTER TABLE ONLY public.supplier_product_profile_prices ALTER COLUMN preorder_discount SET (pg_attver=877008881712);
 
 
 --
@@ -1317,6 +1615,33 @@ CREATE TABLE public.supplier_product_profiles (
     CONSTRAINT supplier_product_profiles_lwh_dimensions CHECK (((lwh AND (length_in_inches IS NOT NULL) AND (width_in_inches IS NOT NULL) AND (height_in_inches IS NOT NULL)) OR ((NOT lwh) AND (length_in_inches IS NULL) AND (width_in_inches IS NULL) AND (height_in_inches IS NULL)))),
     CONSTRAINT supplier_product_profiles_map_price_when_adhering CHECK (((NOT adhere_to_map_price) OR (map_price IS NOT NULL)))
 );
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN supplier_product_profile_id SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN handle SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN created_at SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN updated_at SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN deleted SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN deleted_at SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN supplier_id SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN product_type_id SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN supplier_list_price SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN note SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN weight_in_grams SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN length_in_inches SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN width_in_inches SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN height_in_inches SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN lwh SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN volume_in_cubic_inches SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN msrp SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN map_price SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN adhere_to_map_price SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN weight_in_grams_verified SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN margin_rate SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN landed_cost SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN refresh_landed_cost SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN loaded_cost SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN refresh_loaded_cost SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN pack_quantity SET (pg_attver=877008911128);
+ALTER TABLE ONLY public.supplier_product_profiles ALTER COLUMN v2_attrs SET (pg_attver=877008911128);
 
 
 --
@@ -1357,6 +1682,24 @@ CREATE TABLE public.suppliers (
     allow_member_pricing_below_map boolean DEFAULT true NOT NULL,
     abbreviation text
 );
+ALTER TABLE ONLY public.suppliers ALTER COLUMN supplier_id SET (pg_attver=877008966112);
+ALTER TABLE ONLY public.suppliers ALTER COLUMN handle SET (pg_attver=877008966112);
+ALTER TABLE ONLY public.suppliers ALTER COLUMN description SET (pg_attver=877008966112);
+ALTER TABLE ONLY public.suppliers ALTER COLUMN created_at SET (pg_attver=877008966112);
+ALTER TABLE ONLY public.suppliers ALTER COLUMN updated_at SET (pg_attver=877008966112);
+ALTER TABLE ONLY public.suppliers ALTER COLUMN deleted SET (pg_attver=877008966112);
+ALTER TABLE ONLY public.suppliers ALTER COLUMN deleted_at SET (pg_attver=877008966112);
+ALTER TABLE ONLY public.suppliers ALTER COLUMN cc_fee_rate SET (pg_attver=877008966112);
+ALTER TABLE ONLY public.suppliers ALTER COLUMN order_note SET (pg_attver=877008966112);
+ALTER TABLE ONLY public.suppliers ALTER COLUMN discount_rate SET (pg_attver=877008966112);
+ALTER TABLE ONLY public.suppliers ALTER COLUMN freight_cost_per_lb SET (pg_attver=877008966112);
+ALTER TABLE ONLY public.suppliers ALTER COLUMN reorder_note SET (pg_attver=877008966112);
+ALTER TABLE ONLY public.suppliers ALTER COLUMN tariff_rate SET (pg_attver=877008966112);
+ALTER TABLE ONLY public.suppliers ALTER COLUMN token SET (pg_attver=877008966112);
+ALTER TABLE ONLY public.suppliers ALTER COLUMN v2_attrs SET (pg_attver=877008966112);
+ALTER TABLE ONLY public.suppliers ALTER COLUMN allow_preorder_pricing_below_map SET (pg_attver=877008966112);
+ALTER TABLE ONLY public.suppliers ALTER COLUMN allow_member_pricing_below_map SET (pg_attver=877008966112);
+ALTER TABLE ONLY public.suppliers ALTER COLUMN abbreviation SET (pg_attver=877008966112);
 
 
 --
@@ -1391,6 +1734,15 @@ CREATE TABLE public.thread_bobbin_sizes (
     CONSTRAINT thread_bobbin_sizes_ck_description CHECK ((btrim(description) <> ''::text)),
     CONSTRAINT thread_bobbin_sizes_ck_handle CHECK ((btrim(handle) <> ''::text))
 );
+ALTER TABLE ONLY public.thread_bobbin_sizes ALTER COLUMN thread_bobbin_size_id SET (pg_attver=877009006208);
+ALTER TABLE ONLY public.thread_bobbin_sizes ALTER COLUMN created_at SET (pg_attver=877009006208);
+ALTER TABLE ONLY public.thread_bobbin_sizes ALTER COLUMN updated_at SET (pg_attver=877009006208);
+ALTER TABLE ONLY public.thread_bobbin_sizes ALTER COLUMN deleted SET (pg_attver=877009006208);
+ALTER TABLE ONLY public.thread_bobbin_sizes ALTER COLUMN deleted_at SET (pg_attver=877009006208);
+ALTER TABLE ONLY public.thread_bobbin_sizes ALTER COLUMN handle SET (pg_attver=877009006208);
+ALTER TABLE ONLY public.thread_bobbin_sizes ALTER COLUMN also_known_as SET (pg_attver=877009006208);
+ALTER TABLE ONLY public.thread_bobbin_sizes ALTER COLUMN description SET (pg_attver=877009006208);
+ALTER TABLE ONLY public.thread_bobbin_sizes ALTER COLUMN order_nbr SET (pg_attver=877009006208);
 
 
 --
@@ -1459,6 +1811,15 @@ CREATE TABLE public.thread_colors (
     CONSTRAINT thread_colors_ck_color_nbr CHECK ((btrim(color_nbr) <> ''::text)),
     CONSTRAINT thread_colors_ck_handle CHECK ((btrim(handle) <> ''::text))
 );
+ALTER TABLE ONLY public.thread_colors ALTER COLUMN thread_color_id SET (pg_attver=877009043952);
+ALTER TABLE ONLY public.thread_colors ALTER COLUMN created_at SET (pg_attver=877009043952);
+ALTER TABLE ONLY public.thread_colors ALTER COLUMN updated_at SET (pg_attver=877009043952);
+ALTER TABLE ONLY public.thread_colors ALTER COLUMN deleted SET (pg_attver=877009043952);
+ALTER TABLE ONLY public.thread_colors ALTER COLUMN deleted_at SET (pg_attver=877009043952);
+ALTER TABLE ONLY public.thread_colors ALTER COLUMN supplier_id SET (pg_attver=877009043952);
+ALTER TABLE ONLY public.thread_colors ALTER COLUMN handle SET (pg_attver=877009043952);
+ALTER TABLE ONLY public.thread_colors ALTER COLUMN color_nbr SET (pg_attver=877009043952);
+ALTER TABLE ONLY public.thread_colors ALTER COLUMN v2_attrs SET (pg_attver=877009043952);
 
 
 --
@@ -1537,6 +1898,22 @@ CREATE TABLE public.thread_line_packages (
     CONSTRAINT thread_line_packages_ck_length_m CHECK ((length_m > 0)),
     CONSTRAINT thread_line_packages_ck_length_yd CHECK ((length_yd > 0))
 );
+ALTER TABLE ONLY public.thread_line_packages ALTER COLUMN thread_line_package_id SET (pg_attver=877009077576);
+ALTER TABLE ONLY public.thread_line_packages ALTER COLUMN created_at SET (pg_attver=877009077576);
+ALTER TABLE ONLY public.thread_line_packages ALTER COLUMN updated_at SET (pg_attver=877009077576);
+ALTER TABLE ONLY public.thread_line_packages ALTER COLUMN deleted SET (pg_attver=877009077576);
+ALTER TABLE ONLY public.thread_line_packages ALTER COLUMN deleted_at SET (pg_attver=877009077576);
+ALTER TABLE ONLY public.thread_line_packages ALTER COLUMN thread_line_id SET (pg_attver=877009077576);
+ALTER TABLE ONLY public.thread_line_packages ALTER COLUMN supplier_product_profile_id SET (pg_attver=877009077576);
+ALTER TABLE ONLY public.thread_line_packages ALTER COLUMN handle SET (pg_attver=877009077576);
+ALTER TABLE ONLY public.thread_line_packages ALTER COLUMN item_nbr SET (pg_attver=877009077576);
+ALTER TABLE ONLY public.thread_line_packages ALTER COLUMN length_m SET (pg_attver=877009077576);
+ALTER TABLE ONLY public.thread_line_packages ALTER COLUMN length_yd SET (pg_attver=877009077576);
+ALTER TABLE ONLY public.thread_line_packages ALTER COLUMN order_nbr SET (pg_attver=877009077576);
+ALTER TABLE ONLY public.thread_line_packages ALTER COLUMN v2_attrs SET (pg_attver=877009077576);
+ALTER TABLE ONLY public.thread_line_packages ALTER COLUMN kind SET (pg_attver=877009077576);
+ALTER TABLE ONLY public.thread_line_packages ALTER COLUMN thread_bobbin_size_id SET (pg_attver=877009077576);
+ALTER TABLE ONLY public.thread_line_packages ALTER COLUMN bobbins_per_pack SET (pg_attver=877009077576);
 
 
 --
@@ -1643,6 +2020,12 @@ CREATE TABLE public.thread_line_uses (
     rating smallint,
     CONSTRAINT thread_line_uses_ck_rating CHECK (((rating >= 1) AND (rating <= 3)))
 );
+ALTER TABLE ONLY public.thread_line_uses ALTER COLUMN thread_line_use_id SET (pg_attver=877009123344);
+ALTER TABLE ONLY public.thread_line_uses ALTER COLUMN created_at SET (pg_attver=877009123344);
+ALTER TABLE ONLY public.thread_line_uses ALTER COLUMN updated_at SET (pg_attver=877009123344);
+ALTER TABLE ONLY public.thread_line_uses ALTER COLUMN thread_line_id SET (pg_attver=877009123344);
+ALTER TABLE ONLY public.thread_line_uses ALTER COLUMN thread_use_id SET (pg_attver=877009123344);
+ALTER TABLE ONLY public.thread_line_uses ALTER COLUMN rating SET (pg_attver=877009123344);
 
 
 --
@@ -1709,6 +2092,7 @@ CREATE TABLE public.thread_lines (
     hero_image_id bigint,
     tile_image_id bigint,
     token text NOT NULL,
+    short_description text,
     CONSTRAINT thread_lines_ck_fiber_variety CHECK ((btrim(fiber_variety) <> ''::text)),
     CONSTRAINT thread_lines_ck_fineness CHECK ((btrim(fineness) <> ''::text)),
     CONSTRAINT thread_lines_ck_finish CHECK ((btrim(finish) <> ''::text)),
@@ -1717,12 +2101,45 @@ CREATE TABLE public.thread_lines (
     CONSTRAINT thread_lines_ck_longarm_needle_recommendation CHECK ((btrim(longarm_needle_recommendation) <> ''::text)),
     CONSTRAINT thread_lines_ck_machine_needle_recommendation CHECK ((btrim(machine_needle_recommendation) <> ''::text)),
     CONSTRAINT thread_lines_ck_ply CHECK ((ply > 0)),
+    CONSTRAINT thread_lines_ck_short_description CHECK ((btrim(short_description) <> ''::text)),
     CONSTRAINT thread_lines_ck_stretch_pct_before_breaking CHECK ((stretch_pct_before_breaking > (0)::numeric)),
     CONSTRAINT thread_lines_ck_tensile_strength_in_cn CHECK ((tensile_strength_in_cn > 0)),
     CONSTRAINT thread_lines_ck_tex CHECK ((tex > (0)::numeric)),
     CONSTRAINT thread_lines_ck_ticket_nbr CHECK ((ticket_nbr > 0)),
     CONSTRAINT thread_lines_ck_weight CHECK ((weight > 0))
 );
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN thread_line_id SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN created_at SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN updated_at SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN deleted SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN deleted_at SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN supplier_id SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN handle SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN description SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN order_nbr SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN v2_attrs SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN weight SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN construction SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN fiber SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN fineness SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN ply SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN tex SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN machine_needle_recommendation SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN tensile_strength_in_cn SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN stretch_pct_before_breaking SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN longarm_needle_recommendation SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN hand_needle_recommendation SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN bobbin_thread_line_id SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN fiber_variety SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN finish SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN ticket_nbr SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN oeko_tex_certified SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN longarm_bobbin_thread_line_id SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN thread_shade_card_id SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN hero_image_id SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN tile_image_id SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN token SET (pg_attver=877009142544);
+ALTER TABLE ONLY public.thread_lines ALTER COLUMN short_description SET (pg_attver=878421475744);
 
 
 --
@@ -1915,6 +2332,13 @@ COMMENT ON COLUMN public.thread_lines.token IS 'the storefront url''s lookup key
 
 
 --
+-- Name: COLUMN thread_lines.short_description; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.thread_lines.short_description IS 'a one- or two-sentence summary of the line, shown to shoppers where the full description is too long (ex: on its supplier''s page tile)';
+
+
+--
 -- Name: thread_lines_thread_line_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -1940,6 +2364,12 @@ CREATE TABLE public.thread_shade_card_colors (
     thread_color_id bigint NOT NULL,
     order_nbr integer DEFAULT 0 NOT NULL
 );
+ALTER TABLE ONLY public.thread_shade_card_colors ALTER COLUMN thread_shade_card_color_id SET (pg_attver=877009211960);
+ALTER TABLE ONLY public.thread_shade_card_colors ALTER COLUMN created_at SET (pg_attver=877009211960);
+ALTER TABLE ONLY public.thread_shade_card_colors ALTER COLUMN updated_at SET (pg_attver=877009211960);
+ALTER TABLE ONLY public.thread_shade_card_colors ALTER COLUMN thread_shade_card_id SET (pg_attver=877009211960);
+ALTER TABLE ONLY public.thread_shade_card_colors ALTER COLUMN thread_color_id SET (pg_attver=877009211960);
+ALTER TABLE ONLY public.thread_shade_card_colors ALTER COLUMN order_nbr SET (pg_attver=877009211960);
 
 
 --
@@ -1984,6 +2414,13 @@ CREATE TABLE public.thread_shade_cards (
     handle text NOT NULL,
     CONSTRAINT thread_shade_cards_ck_handle CHECK ((btrim(handle) <> ''::text))
 );
+ALTER TABLE ONLY public.thread_shade_cards ALTER COLUMN thread_shade_card_id SET (pg_attver=877009231712);
+ALTER TABLE ONLY public.thread_shade_cards ALTER COLUMN created_at SET (pg_attver=877009231712);
+ALTER TABLE ONLY public.thread_shade_cards ALTER COLUMN updated_at SET (pg_attver=877009231712);
+ALTER TABLE ONLY public.thread_shade_cards ALTER COLUMN deleted SET (pg_attver=877009231712);
+ALTER TABLE ONLY public.thread_shade_cards ALTER COLUMN deleted_at SET (pg_attver=877009231712);
+ALTER TABLE ONLY public.thread_shade_cards ALTER COLUMN supplier_id SET (pg_attver=877009231712);
+ALTER TABLE ONLY public.thread_shade_cards ALTER COLUMN handle SET (pg_attver=877009231712);
 
 
 --
@@ -2037,6 +2474,14 @@ CREATE TABLE public.thread_uses (
     CONSTRAINT thread_uses_ck_handle CHECK ((btrim(handle) <> ''::text)),
     CONSTRAINT thread_uses_ck_parent_not_self CHECK ((parent_thread_use_id <> thread_use_id))
 );
+ALTER TABLE ONLY public.thread_uses ALTER COLUMN thread_use_id SET (pg_attver=877009264144);
+ALTER TABLE ONLY public.thread_uses ALTER COLUMN created_at SET (pg_attver=877009264144);
+ALTER TABLE ONLY public.thread_uses ALTER COLUMN updated_at SET (pg_attver=877009264144);
+ALTER TABLE ONLY public.thread_uses ALTER COLUMN deleted SET (pg_attver=877009264144);
+ALTER TABLE ONLY public.thread_uses ALTER COLUMN deleted_at SET (pg_attver=877009264144);
+ALTER TABLE ONLY public.thread_uses ALTER COLUMN parent_thread_use_id SET (pg_attver=877009264144);
+ALTER TABLE ONLY public.thread_uses ALTER COLUMN handle SET (pg_attver=877009264144);
+ALTER TABLE ONLY public.thread_uses ALTER COLUMN order_nbr SET (pg_attver=877009264144);
 
 
 --
@@ -2097,6 +2542,16 @@ CREATE TABLE public.us_states (
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
+ALTER TABLE ONLY public.us_states ALTER COLUMN us_state_id SET (pg_attver=877009295392);
+ALTER TABLE ONLY public.us_states ALTER COLUMN handle SET (pg_attver=877009295392);
+ALTER TABLE ONLY public.us_states ALTER COLUMN code_alpha2 SET (pg_attver=877009295392);
+ALTER TABLE ONLY public.us_states ALTER COLUMN ship_to SET (pg_attver=877009295392);
+ALTER TABLE ONLY public.us_states ALTER COLUMN collect_tax SET (pg_attver=877009295392);
+ALTER TABLE ONLY public.us_states ALTER COLUMN contiguous SET (pg_attver=877009295392);
+ALTER TABLE ONLY public.us_states ALTER COLUMN deleted SET (pg_attver=877009295392);
+ALTER TABLE ONLY public.us_states ALTER COLUMN deleted_at SET (pg_attver=877009295392);
+ALTER TABLE ONLY public.us_states ALTER COLUMN created_at SET (pg_attver=877009295392);
+ALTER TABLE ONLY public.us_states ALTER COLUMN updated_at SET (pg_attver=877009295392);
 
 
 --
@@ -2136,6 +2591,23 @@ CREATE TABLE public.user_addresses (
     deleted_at timestamp with time zone,
     "default" boolean DEFAULT false NOT NULL
 );
+ALTER TABLE ONLY public.user_addresses ALTER COLUMN user_address_id SET (pg_attver=877009326568);
+ALTER TABLE ONLY public.user_addresses ALTER COLUMN user_id SET (pg_attver=877009326568);
+ALTER TABLE ONLY public.user_addresses ALTER COLUMN token SET (pg_attver=877009326568);
+ALTER TABLE ONLY public.user_addresses ALTER COLUMN name SET (pg_attver=877009326568);
+ALTER TABLE ONLY public.user_addresses ALTER COLUMN street_address SET (pg_attver=877009326568);
+ALTER TABLE ONLY public.user_addresses ALTER COLUMN street_address_extended SET (pg_attver=877009326568);
+ALTER TABLE ONLY public.user_addresses ALTER COLUMN city SET (pg_attver=877009326568);
+ALTER TABLE ONLY public.user_addresses ALTER COLUMN state_province SET (pg_attver=877009326568);
+ALTER TABLE ONLY public.user_addresses ALTER COLUMN postal_code SET (pg_attver=877009326568);
+ALTER TABLE ONLY public.user_addresses ALTER COLUMN country_code_alpha2 SET (pg_attver=877009326568);
+ALTER TABLE ONLY public.user_addresses ALTER COLUMN phone_number SET (pg_attver=877009326568);
+ALTER TABLE ONLY public.user_addresses ALTER COLUMN deleted SET (pg_attver=877009326568);
+ALTER TABLE ONLY public.user_addresses ALTER COLUMN created_at SET (pg_attver=877009326568);
+ALTER TABLE ONLY public.user_addresses ALTER COLUMN updated_at SET (pg_attver=877009326568);
+ALTER TABLE ONLY public.user_addresses ALTER COLUMN last_checkout_selected_at SET (pg_attver=877009326568);
+ALTER TABLE ONLY public.user_addresses ALTER COLUMN deleted_at SET (pg_attver=877009326568);
+ALTER TABLE ONLY public.user_addresses ALTER COLUMN "default" SET (pg_attver=877009326568);
 
 
 --
@@ -2171,6 +2643,19 @@ CREATE TABLE public.user_payment_methods (
     service public.payment_service NOT NULL,
     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
+ALTER TABLE ONLY public.user_payment_methods ALTER COLUMN user_payment_method_id SET (pg_attver=877009368776);
+ALTER TABLE ONLY public.user_payment_methods ALTER COLUMN user_id SET (pg_attver=877009368776);
+ALTER TABLE ONLY public.user_payment_methods ALTER COLUMN payment_method_type SET (pg_attver=877009368776);
+ALTER TABLE ONLY public.user_payment_methods ALTER COLUMN stripe_payment_method_id SET (pg_attver=877009368776);
+ALTER TABLE ONLY public.user_payment_methods ALTER COLUMN deleted SET (pg_attver=877009368776);
+ALTER TABLE ONLY public.user_payment_methods ALTER COLUMN created_at SET (pg_attver=877009368776);
+ALTER TABLE ONLY public.user_payment_methods ALTER COLUMN deleted_at SET (pg_attver=877009368776);
+ALTER TABLE ONLY public.user_payment_methods ALTER COLUMN "default" SET (pg_attver=877009368776);
+ALTER TABLE ONLY public.user_payment_methods ALTER COLUMN token SET (pg_attver=877009368776);
+ALTER TABLE ONLY public.user_payment_methods ALTER COLUMN last_checkout_selected_at SET (pg_attver=877009368776);
+ALTER TABLE ONLY public.user_payment_methods ALTER COLUMN fingerprint SET (pg_attver=877009368776);
+ALTER TABLE ONLY public.user_payment_methods ALTER COLUMN service SET (pg_attver=877009368776);
+ALTER TABLE ONLY public.user_payment_methods ALTER COLUMN updated_at SET (pg_attver=877009368776);
 
 
 --
@@ -2217,6 +2702,30 @@ CREATE TABLE public.user_sites (
     delete_account_code_created_at timestamp with time zone,
     delete_account_code_failed_attempts_count smallint
 );
+ALTER TABLE ONLY public.user_sites ALTER COLUMN user_site_id SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN site_id SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN user_id SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN user_created_on_site SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN first_signed_in_at SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN last_signed_in_at SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN sign_in_count SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN created_at SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN updated_at SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN keep_signed_in SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN sign_in_code SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN sign_in_code_created_at SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN sign_in_code_failed_attempts_count SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN new_phone_number SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN new_phone_number_code SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN new_phone_number_code_created_at SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN new_phone_number_code_failed_attempts_count SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN new_email SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN new_email_code SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN new_email_code_created_at SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN new_email_code_failed_attempts_count SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN delete_account_code SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN delete_account_code_created_at SET (pg_attver=877009399856);
+ALTER TABLE ONLY public.user_sites ALTER COLUMN delete_account_code_failed_attempts_count SET (pg_attver=877009399856);
 
 
 --
@@ -2252,6 +2761,19 @@ CREATE TABLE public.users (
     deleted_at timestamp with time zone,
     stripe_customer_id text
 );
+ALTER TABLE ONLY public.users ALTER COLUMN user_id SET (pg_attver=877009433672);
+ALTER TABLE ONLY public.users ALTER COLUMN token SET (pg_attver=877009433672);
+ALTER TABLE ONLY public.users ALTER COLUMN email SET (pg_attver=877009433672);
+ALTER TABLE ONLY public.users ALTER COLUMN email_verified SET (pg_attver=877009433672);
+ALTER TABLE ONLY public.users ALTER COLUMN phone_number SET (pg_attver=877009433672);
+ALTER TABLE ONLY public.users ALTER COLUMN sign_in_code_default_delivery SET (pg_attver=877009433672);
+ALTER TABLE ONLY public.users ALTER COLUMN created_at SET (pg_attver=877009433672);
+ALTER TABLE ONLY public.users ALTER COLUMN updated_at SET (pg_attver=877009433672);
+ALTER TABLE ONLY public.users ALTER COLUMN deleted SET (pg_attver=877009433672);
+ALTER TABLE ONLY public.users ALTER COLUMN name SET (pg_attver=877009433672);
+ALTER TABLE ONLY public.users ALTER COLUMN account_group SET (pg_attver=877009433672);
+ALTER TABLE ONLY public.users ALTER COLUMN deleted_at SET (pg_attver=877009433672);
+ALTER TABLE ONLY public.users ALTER COLUMN stripe_customer_id SET (pg_attver=877009433672);
 
 
 --
@@ -3733,5 +4255,5 @@ ALTER TABLE ONLY public.user_sites
 -- PostgreSQL database dump complete
 --
 
-\unrestrict HqV8aESmVPURILd4Omz715r1EJurUXaKe3vdAskVrGraCyyLE9NTixq2az1ELJe
+\unrestrict CUSFLFb21GGZakeLxolPHcuc6SF9M6kMs2pcnkYKjNPPbYdXElCuzObeLWD7fhV
 
