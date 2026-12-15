@@ -188,24 +188,26 @@
       </details>
     <% end %>
 
-    <details class='product-filters__dropdown'>
-      <summary class='product-filters__chip<%= ' product-filters__chip--active' if @filter.selected_supplier_tokens.any? %>'>
-        <%= label('Supplier', @filter.selected_supplier_tokens) %>
-        <svg class='product-filters__chevron' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
-          <path d='M5 8l5 5 5-5' />
-        </svg>
-      </summary>
-      <div class='product-filters__panel'>
-        <% @filter.supplier_options.each do |supplier, count| %>
-          <label class='product-filters__option'>
-            <input type='checkbox' name='supplier[]' value='<%= supplier.token %>'<%= ' checked' if @filter.selected_supplier_tokens.include?(supplier.token) %>>
-            <span><%= supplier.handle %></span>
-            <span class='product-filters__count'><%= count %></span>
-          </label>
-        <% end %>
-        <button type='submit' class='product-filters__apply'>Apply</button>
-      </div>
-    </details>
+    <% if @supplier_filter %>
+      <details class='product-filters__dropdown'>
+        <summary class='product-filters__chip<%= ' product-filters__chip--active' if @filter.selected_supplier_tokens.any? %>'>
+          <%= label('Supplier', @filter.selected_supplier_tokens) %>
+          <svg class='product-filters__chevron' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+            <path d='M5 8l5 5 5-5' />
+          </svg>
+        </summary>
+        <div class='product-filters__panel'>
+          <% @filter.supplier_options.each do |supplier, count| %>
+            <label class='product-filters__option'>
+              <input type='checkbox' name='supplier[]' value='<%= supplier.token %>'<%= ' checked' if @filter.selected_supplier_tokens.include?(supplier.token) %>>
+              <span><%= supplier.handle %></span>
+              <span class='product-filters__count'><%= count %></span>
+            </label>
+          <% end %>
+          <button type='submit' class='product-filters__apply'>Apply</button>
+        </div>
+      </details>
+    <% end %>
 
     <%# the selected suppliers' thread lines, under each supplier's name (lines of different suppliers can share a name) %>
     <% if @filter.thread_line_filter? %>
@@ -320,7 +322,7 @@
     <% end %>
 
     <%# clears every filter and the search, keeping the sort %>
-    <% if @filter.any_selected? %>
+    <% if clearable? %>
       <%= link_to 'Clear all', cleared_path, class: 'product-filters__clear' %>
     <% end %>
   </div>
@@ -471,7 +473,9 @@
         </details>
       <% end %>
 
-      <details class='filter-drawer__section' open>
+      <%# without a supplier filter, hidden, with its supplier checked so its thread lines show; disabled, so it isn't
+          submitted (the listing always selects it) and Clear leaves it checked %>
+      <details class='filter-drawer__section' open<%= ' hidden' unless @supplier_filter %>>
         <summary>
           Supplier
           <svg class='product-filters__chevron' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
@@ -480,7 +484,7 @@
         </summary>
         <% @filter.suppliers.each do |supplier| %>
           <label class='product-filters__option'>
-            <input type='checkbox' name='supplier[]' value='<%= supplier.token %>'<%= ' checked' if @filter.selected_supplier_tokens.include?(supplier.token) %>>
+            <input type='checkbox' name='supplier[]' value='<%= supplier.token %>'<%= ' checked' if @filter.selected_supplier_tokens.include?(supplier.token) %><%= ' disabled' unless @supplier_filter %>>
             <span><%= supplier.handle %></span>
           </label>
         <% end %>
@@ -611,6 +615,8 @@
   // - an option's detail (ex: a package's length) that wraps to the next line drops its dot
   // - a search submits once: its buttons are disabled (the search button reads "Searching…") until the results load,
   //   since Claude takes a second or two to answer and shoppers click again (often search, after a voice search)
+  // - filters, sorts and clear links update the listing's [data-product-listing] element in place, without reloading
+  //   the page (see showListing)
   if (window.SpeechRecognition || window.webkitSpeechRecognition) {
     document.querySelectorAll('[data-search-voice]').forEach((button) => { button.hidden = false; });
   }
@@ -791,7 +797,8 @@
       const clear = event.target.closest('[data-filter-clear]');
       if (clear) {
         const form = clear.closest('form');
-        form.querySelectorAll('input[type="checkbox"]').forEach((input) => { input.checked = false; });
+        // a disabled box (ex: a supplier page's own supplier) stays as it is
+        form.querySelectorAll('input[type="checkbox"]:not(:disabled)').forEach((input) => { input.checked = false; });
         form.querySelectorAll('[data-filter-custom-price], [data-filter-custom-size]').forEach((input) => { input.value = ''; });
         updateTotal(form);
         return;
@@ -880,6 +887,98 @@
         form.querySelectorAll('button').forEach((button) => { button.disabled = false; });
         form.querySelector('.product-search__button').textContent = 'Search';
       });
+    });
+
+    // filters applied in place, inside the listing's [data-product-listing] element (its search box, filter bar and
+    // products, ex: .product-list): applying a filter (from the filter bar or the drawer), a sort, or a clear / see all
+    // link that stays on the listing fetches the listing it leads to and swaps in just that element, so the page doesn't
+    // reload. the old products dim while it loads (aria-busy), and a filter picked while another loads wins. the first
+    // cards' images load before the swap (for at most LISTING_IMAGE_WAIT), so they don't pop in after it; the filter bar
+    // stays where it was on screen, or comes back to the top when it had scrolled away (so the new products start in
+    // view); and the element is at least a screen tall, so a shorter result can't pull the page up from under it. the
+    // url follows along, so a reload, a shared link or back / forward shows the same filters. the new element's scripts
+    // run once it's in (each registers its listeners only once per page). a search still loads the page, since it can
+    // go to a product (ex: its SKU) or turn into filters; so does anything that goes wrong, or a listing without the
+    // element
+    const LISTING_IMAGES = 8;
+    const LISTING_IMAGE_WAIT = 400;
+    const LISTING_BAR_MARGIN = 16;
+
+    let listingRequest = null;
+
+    const showListing = async (href) => {
+      const listing = document.querySelector('[data-product-listing]');
+      if (!listing) {
+        window.location.href = href;
+        return;
+      }
+      listingRequest?.abort();
+      const request = (listingRequest = new AbortController());
+      listing.setAttribute('aria-busy', 'true');
+      try {
+        const response = await fetch(href, { signal: request.signal, headers: { Accept: 'text/html' } });
+        const html = response.ok && !response.redirected ? await response.text() : '';
+        const parsed = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-product-listing]');
+        if (!parsed) {
+          window.location.href = href;
+          return;
+        }
+        const fresh = document.importNode(parsed, true);
+        const images = [...fresh.querySelectorAll('.product-list__grid img')].slice(0, LISTING_IMAGES);
+        images.forEach((image) => { image.loading = 'eager'; });
+        await Promise.race([
+          Promise.all(images.map((image) => image.decode().catch(() => {}))),
+          new Promise((resolve) => setTimeout(resolve, LISTING_IMAGE_WAIT))
+        ]);
+        if (request !== listingRequest) return;
+        const barTop = listing.querySelector('.product-filters')?.getBoundingClientRect().top ?? 0;
+        fresh.style.minHeight = '100vh';
+        listing.replaceWith(fresh);
+        const newBarTop = fresh.querySelector('.product-filters')?.getBoundingClientRect().top ?? 0;
+        window.scrollBy({ top: newBarTop - Math.max(barTop, LISTING_BAR_MARGIN), behavior: 'instant' });
+        // scripts parsed from fetched html don't run, so each is put back as a new one (with its attributes, ex: a
+        // type), which does
+        fresh.querySelectorAll('script').forEach((script) => {
+          const runnable = document.createElement('script');
+          [...script.attributes].forEach(({ name, value }) => runnable.setAttribute(name, value));
+          runnable.textContent = script.textContent;
+          script.replaceWith(runnable);
+        });
+      } catch (error) {
+        if (error.name !== 'AbortError') window.location.href = href;
+      }
+    };
+
+    const goToListing = (href) => {
+      history.pushState({ productListing: true }, '', href);
+      showListing(href);
+    };
+
+    // a filter applied: the url its form would load (the submit listener above has left out the empty custom boxes)
+    document.addEventListener('submit', (event) => {
+      const form = event.target;
+      if (!form.matches('.product-filters, .filter-drawer__form') || !form.closest('[data-product-listing]') || event.defaultPrevented) return;
+      event.preventDefault();
+      form.closest('dialog')?.close();
+      const url = new URL(form.action, window.location.href);
+      url.search = new URLSearchParams(new FormData(form, event.submitter)).toString();
+      goToListing(url.toString());
+    });
+
+    // a link that stays on the listing (ex: a sort, clear all); a new tab / window (ctrl, cmd, shift or middle click)
+    // opens as usual
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('[data-product-listing] a[href]');
+      if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname !== window.location.pathname) return;
+      event.preventDefault();
+      goToListing(url.toString());
+    });
+
+    // back / forward between filters swaps the element the same way
+    window.addEventListener('popstate', () => {
+      if (document.querySelector('[data-product-listing]')) showListing(window.location.href);
     });
   }
 

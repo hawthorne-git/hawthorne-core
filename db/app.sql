@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict CUSFLFb21GGZakeLxolPHcuc6SF9M6kMs2pcnkYKjNPPbYdXElCuzObeLWD7fhV
+\restrict 4LllqaNbGZY2EtdKE0FNXrd3grrAg4NsYko4NL6ZlflO6Cu15aptDA2hYHnxS7K
 
 -- Dumped from database version 18.7 (Debian 18.7-1.pgdg12+5)
 -- Dumped by pg_dump version 18.4
@@ -1480,7 +1480,8 @@ CREATE TABLE public.supplier_pages (
     deleted_at timestamp with time zone,
     supplier_id bigint NOT NULL,
     product_type_id bigint NOT NULL,
-    hero_image_id bigint
+    hero_image_id bigint,
+    description text
 );
 ALTER TABLE ONLY public.supplier_pages ALTER COLUMN supplier_page_id SET (pg_attver=877008860448);
 ALTER TABLE ONLY public.supplier_pages ALTER COLUMN created_at SET (pg_attver=877008860448);
@@ -1490,6 +1491,7 @@ ALTER TABLE ONLY public.supplier_pages ALTER COLUMN deleted_at SET (pg_attver=87
 ALTER TABLE ONLY public.supplier_pages ALTER COLUMN supplier_id SET (pg_attver=877008860448);
 ALTER TABLE ONLY public.supplier_pages ALTER COLUMN product_type_id SET (pg_attver=877008860448);
 ALTER TABLE ONLY public.supplier_pages ALTER COLUMN hero_image_id SET (pg_attver=877008860448);
+ALTER TABLE ONLY public.supplier_pages ALTER COLUMN description SET (pg_attver=882682889008);
 
 
 --
@@ -1518,6 +1520,13 @@ COMMENT ON COLUMN public.supplier_pages.product_type_id IS 'the product type it 
 --
 
 COMMENT ON COLUMN public.supplier_pages.hero_image_id IS 'the banner image at the top of the page (an image of type Supplier / Hero); null until one is chosen';
+
+
+--
+-- Name: COLUMN supplier_pages.description; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.supplier_pages.description IS 'the intro text shown on the page below the hero image; null until written';
 
 
 --
@@ -4255,5 +4264,5 @@ ALTER TABLE ONLY public.user_sites
 -- PostgreSQL database dump complete
 --
 
-\unrestrict CUSFLFb21GGZakeLxolPHcuc6SF9M6kMs2pcnkYKjNPPbYdXElCuzObeLWD7fhV
+\unrestrict 4LllqaNbGZY2EtdKE0FNXrd3grrAg4NsYko4NL6ZlflO6Cu15aptDA2hYHnxS7K
 

@@ -5,6 +5,8 @@ class ProductFiltersComponent < ViewComponent::Base
   # is selected), package (while a line with packages is selected), price range and stock dropdowns, then
   # the item count and sort by (not wired up yet) on the right. the dropdowns submit a get form back to the listing.
   # with search, a search box goes above the bar; it submits q, which the listing turns into params (see ProductSearch)
+  # the page marks the element holding the bar and its products with data-product-listing, so filters update just it,
+  # without reloading the page (see the component's script)
   #
   # filter: a ProductFilter for the listing
   # url: the listing page's path, which the form submits to
@@ -19,8 +21,11 @@ class ProductFiltersComponent < ViewComponent::Base
   #   just the custom min / max boxes (for a listing whose prices are all low)
   # price_step: how much the custom price boxes' up / down arrows change the price, in dollars (nil for 1); any price
   #   can still be typed
+  # supplier_filter: whether there's a supplier filter; without one (for a listing of one supplier's products, ex:
+  #   /aspo-thread, whose controller always selects that supplier) it has no dropdown, its drawer section is hidden,
+  #   and it's left out of the listing's urls
   def initialize(filter:, url:, search: false, search_example: 'a lap quilt kit in stock', price_chip: true,
-                 stock_chip: true, sale: true, price_ranges: true, price_step: nil)
+                 stock_chip: true, sale: true, price_ranges: true, price_step: nil, supplier_filter: true)
     @filter = filter
     @url = url
     @search = search
@@ -30,6 +35,7 @@ class ProductFiltersComponent < ViewComponent::Base
     @sale = sale
     @price_ranges = price_ranges
     @price_step = price_step
+    @supplier_filter = supplier_filter
   end
 
   # -----------------------------------------------------------------------------
@@ -39,8 +45,10 @@ class ProductFiltersComponent < ViewComponent::Base
     selected.empty? ? text : "#{text} (#{selected.size})"
   end
 
-  # this listing's url with the given changes to its params (ex: a different sort), keeping the rest
+  # this listing's url with the given changes to its params (ex: a different sort), keeping the rest; without a supplier
+  # filter, not its supplier, which the listing always selects
   def listing_path(**changes)
+    changes[:supplier] = nil unless @supplier_filter
     query = @filter.params_with(**changes).to_query
     query.empty? ? @url : "#{@url}?#{query}"
   end
@@ -53,6 +61,10 @@ class ProductFiltersComponent < ViewComponent::Base
     sort = @filter.sort if listing_sorts.include?(@filter.sort) && @filter.sort != listing_sorts.first
     sort ? "#{@url}?#{{ sort: }.to_query}" : @url
   end
+
+  # whether there's a filter to clear (for Clear all); without a supplier filter, not its supplier, which the listing
+  # always selects
+  def clearable? = @supplier_filter ? @filter.any_selected? : @filter.any_selected_besides_supplier?
 
   # the given params as hidden fields, so applying a filter keeps them (ex: the search's search, keywords and sku)
   def hidden_fields(*keys)

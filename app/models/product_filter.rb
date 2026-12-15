@@ -220,6 +220,16 @@ class ProductFilter
       custom_price? || custom_quilt_size? || @on_sale
   end
 
+  # whether any filter is selected besides the suppliers and what selecting them selects on its own (a supplier's only
+  # line, a line's only package), for a listing whose supplier is always selected (ex: /riley-blake-thread)
+  def any_selected_besides_supplier?
+    only_lines = only_options(selected_suppliers_thread_lines, :supplier_id)
+    only_packages = only_options(selected_lines_packages, :thread_line_id)
+    [@selected_types, @selected_quilt_sizes, @selected_difficulties, @selected_fibers, @selected_thicknesses, @selected_kinds,
+     @selected_thread_line_ids - only_lines, @selected_package_ids - only_packages, @selected_price_ranges,
+     @selected_stock].any?(&:any?) || custom_price? || custom_quilt_size? || @on_sale
+  end
+
   # whether only products on sale are shown
   def on_sale? = @on_sale
 
