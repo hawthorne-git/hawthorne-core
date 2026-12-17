@@ -4,9 +4,9 @@
 # selected lines' packages, and narrows only the lines with a package selected. a search (see ProductSearch) narrows the products first, by
 # keywords matched against their names / search text / descriptions in postgres (see products.search_vector), best
 # matches first. the price filter is either price ranges or a custom min / max price, not both; likewise the quilt
-# size filter is either quilt sizes or a custom min / max width and length. prices are per shopper (sale / member
-# prices), so they are filtered in ruby rather than in sql. the on sale filter (in the price range dropdown) goes with
-# either
+# size filter is either quilt sizes or a custom min / max width and length, and the stock filter either in / out of
+# stock or a minimum quantity in stock. prices are per shopper (sale / member prices), so they are filtered in ruby
+# rather than in sql. the on sale filter (in the price range dropdown) goes with either
 class ProductFilter
 
   # the price range options, by param value: [label, min (inclusive), max (exclusive)]
@@ -79,7 +79,7 @@ class ProductFilter
   # when fewer products than this match every keyword (after the filters), the ones matching some of them are shown too
   MIN_EVERY_KEYWORD_MATCHES = 3
 
-  attr_reader :search, :keywords, :sku, :min_price, :max_price, :min_width, :max_width, :min_length, :max_length,
+  attr_reader :search, :keywords, :sku, :min_price, :max_price, :min_width, :max_width, :min_length, :max_length, :min_stock,
               :selected_types, :selected_quilt_sizes, :selected_difficulties, :selected_fibers, :selected_thicknesses,
               :selected_kinds, :selected_supplier_tokens,
               :selected_thread_line_ids, :selected_package_ids, :selected_price_ranges, :selected_stock, :sort
@@ -98,7 +98,9 @@ class ProductFilter
   #   line[] = thread line ids, of the selected suppliers' lines (ignored without a supplier selected);
   #   package[] = thread line package ids, of the selected lines' packages (ignored without a line selected);
   #   price[] = PRICE_RANGES keys, or min_price / max_price = a custom price range, inclusive (which wins over price[]);
-  #   sale = '1' for only products on sale (see Product#on_sale?); stock[] = a STOCK_STATUSES key, only one at a time;
+  #   sale = '1' for only products on sale (see Product#on_sale?); stock[] = a STOCK_STATUSES key, only one at a time,
+  #   or min_stock = the fewest a product must have in stock (see Product#in_stock?), a whole number (which wins over
+  #   stock[]);
   #   sort = a sorts key, see sorts)
   # logged_in: whether the shopper is signed in, so members are filtered / sorted by their member price
   # type_attr: the key of the product attr the type filter looks at (ex: 'project'); nil for no type filter
@@ -147,7 +149,8 @@ class ProductFilter
     @selected_package_ids |= only_options(selected_lines_packages, :thread_line_id)
     @selected_price_ranges = custom_price? ? [] : Array(params[:price]).map(&:to_s) & PRICE_RANGES.keys
     @on_sale = params[:sale].to_s == '1'
-    @selected_stock = (Array(params[:stock]).map(&:to_s) & STOCK_STATUSES.keys).first(1)
+    @min_stock = number_param(params[:min_stock])&.ceil
+    @selected_stock = custom_stock? ? [] : (Array(params[:stock]).map(&:to_s) & STOCK_STATUSES.keys).first(1)
     @sort = sorts.key?(params[:sort].to_s) ? params[:sort].to_s : sorts.keys.first
   end
 
@@ -207,7 +210,7 @@ class ProductFilter
       max_width: number_value(@max_width), min_length: number_value(@min_length), max_length: number_value(@max_length),
       difficulty: @selected_difficulties, fiber: @selected_fibers, thickness: @selected_thicknesses, kind: @selected_kinds,
       supplier: @selected_supplier_tokens, line: @selected_thread_line_ids, package: @selected_package_ids,
-      price: @selected_price_ranges, sale: ('1' if @on_sale), stock: @selected_stock, sort: @sort }
+      price: @selected_price_ranges, sale: ('1' if @on_sale), stock: @selected_stock, min_stock: @min_stock, sort: @sort }
       .merge(changes)
       .compact_blank
       .reject { |key, value| key == :sort && value == sorts.keys.first }
@@ -217,7 +220,7 @@ class ProductFilter
     [@selected_types, @selected_quilt_sizes, @selected_difficulties, @selected_fibers, @selected_thicknesses, @selected_kinds,
      @selected_supplier_tokens,
      @selected_thread_line_ids, @selected_package_ids, @selected_price_ranges, @selected_stock].any?(&:any?) ||
-      custom_price? || custom_quilt_size? || @on_sale
+      custom_price? || custom_quilt_size? || custom_stock? || @on_sale
   end
 
   # whether any filter is selected besides the suppliers and what selecting them selects on its own (a supplier's only
@@ -227,7 +230,7 @@ class ProductFilter
     only_packages = only_options(selected_lines_packages, :thread_line_id)
     [@selected_types, @selected_quilt_sizes, @selected_difficulties, @selected_fibers, @selected_thicknesses, @selected_kinds,
      @selected_thread_line_ids - only_lines, @selected_package_ids - only_packages, @selected_price_ranges,
-     @selected_stock].any?(&:any?) || custom_price? || custom_quilt_size? || @on_sale
+     @selected_stock].any?(&:any?) || custom_price? || custom_quilt_size? || custom_stock? || @on_sale
   end
 
   # whether only products on sale are shown
@@ -253,6 +256,9 @@ class ProductFilter
 
   # whether the quilt size filter is a custom min / max width and length (rather than quilt sizes)
   def custom_quilt_size? = [@min_width, @max_width, @min_length, @max_length].any?(&:present?)
+
+  # whether the stock filter is a minimum quantity in stock (rather than in / out of stock)
+  def custom_stock? = @min_stock.present?
 
   # whether the listing has a type filter, and any of its products have a type to filter by
   def type_filter? = types.any?
@@ -432,15 +438,17 @@ class ProductFilter
   # each product's [supplier token, PRICE_RANGES key (nil without a price), type (nil without one), QUILT_SIZES key
   # (nil without a width), difficulty (nil without one), price (nil without one), STOCK_STATUSES key, quilt width and
   # length (nil for any other product, or without one), whether it's on sale, whether it matches every keyword, thread
-  # line id and package id (strings; nil without one), fiber and THICKNESSES key (nil without one)], so the filter drawer can count the matching products as boxes are checked, before the filters are applied (counting
-  # like keyword_count, with MIN_EVERY_KEYWORD_MATCHES)
+  # line id and package id (strings; nil without one), fiber and THICKNESSES key (nil without one), package kind (nil
+  # without one), quantity in stock], so the filter drawer can count the matching products as boxes are checked, before
+  # the filters are applied (counting like keyword_count, with MIN_EVERY_KEYWORD_MATCHES)
   def facets
     @products.map do |product|
       quilt = type(product) == QUILT_TYPE
       [supplier(product).token, price_range_key(product), type(product), quilt_size_key(product), difficulty(product),
        price(product)&.to_f, stock_key(product), (quilt_width(product)&.to_f if quilt),
        (quilt_length(product)&.to_f if quilt), product.on_sale?(hawthorne), every_keyword_match?(product),
-       thread_line(product)&.id&.to_s, package(product)&.id&.to_s, fiber(product), thickness(product), kind(product)]
+       thread_line(product)&.id&.to_s, package(product)&.id&.to_s, fiber(product), thickness(product), kind(product),
+       product.inventory_on_hand.to_f]
     end
   end
 
@@ -724,6 +732,7 @@ class ProductFilter
   end
 
   def stock_match?(product)
+    return product.inventory_on_hand.to_d >= @min_stock if custom_stock?
     @selected_stock.empty? || @selected_stock.include?(stock_key(product))
   end
 

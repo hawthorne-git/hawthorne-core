@@ -300,8 +300,8 @@
 
     <% if @stock_chip %>
       <details class='product-filters__dropdown'>
-        <summary class='product-filters__chip<%= ' product-filters__chip--active' if @filter.selected_stock.any? %>'>
-          <%= label('Stock', @filter.selected_stock) %>
+        <summary class='product-filters__chip<%= ' product-filters__chip--active' if @filter.selected_stock.any? || @filter.custom_stock? %>'>
+          <%= stock_label %>
           <svg class='product-filters__chevron' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
             <path d='M5 8l5 5 5-5' />
           </svg>
@@ -314,11 +314,14 @@
               <span class='product-filters__count'><%= count %></span>
             </label>
           <% end %>
+          <%# or a minimum in stock (checking an option above applies straight away; this has its apply button) %>
+          <%= stock_boxes %>
+          <button type='submit' class='product-filters__apply'>Apply</button>
         </div>
       </details>
     <% else %>
       <%# stock is only in the filter drawer: keep its selection when a filter here is applied %>
-      <%= hidden_fields(:stock) %>
+      <%= hidden_fields(:stock, :min_stock) %>
     <% end %>
 
     <%# clears every filter and the search, keeping the sort %>
@@ -575,6 +578,7 @@
             <span><%= text %></span>
           </label>
         <% end %>
+        <%= stock_boxes %>
       </details>
     </div>
 
@@ -607,8 +611,9 @@
   //   #package_match? do)
   // - the price filter is price ranges or a custom min / max price (data-filter-custom-price), not both: checking a
   //   range clears the custom price, and typing a custom price unchecks the ranges. likewise the quilt size filter is
-  //   quilt sizes or a custom min / max width and length (data-filter-custom-size). empty boxes aren't submitted,
-  //   and a limit that isn't above 0 is no limit, as on the server (see ProductFilter#number_param)
+  //   quilt sizes or a custom min / max width and length (data-filter-custom-size), and the stock filter in / out of
+  //   stock or a minimum in stock (data-filter-custom-stock). empty boxes aren't submitted, and a limit that isn't
+  //   above 0 is no limit, as on the server (see ProductFilter#number_param)
   // - voice search (data-search-voice), in browsers that turn speech into text (Chrome, Edge, Safari; not Firefox):
   //   tapping the mic listens, writing what's heard into the search box as it's said, then searches (with voice=1, so
   //   the search is saved as spoken) once the shopper pauses for a second; tapping it again stops listening
@@ -750,6 +755,8 @@
       const thicknesses = checked('thickness');
       const kinds = checked('kind');
       const stock = checked('stock');
+      // a minimum in stock wins over in / out of stock, rounded up to a whole number (as ProductFilter does)
+      const minStock = Math.ceil(positive(form.querySelector('input[name="min_stock"]')?.value));
       const sale = form.querySelector('input[name="sale"]')?.checked;
       // a custom min / max pair's limits (NaN when blank or not above 0), swapped when the min is over the max
       const customRange = (name) => {
@@ -773,13 +780,14 @@
         if (!custom(widthRange) && !custom(lengthRange)) return sizes.length === 0 || sizes.includes(key);
         return within(width, widthRange) && within(length, lengthRange);
       };
-      const matching = JSON.parse(form.dataset.facets).filter(([supplier, price, type, size, difficulty, amount, stocked, width, length, onSale, everyKeyword, line, linePackage, fiber, thickness, kind]) => {
+      const stockMatch = (stocked, quantity) => (isNaN(minStock) ? stock.length === 0 || stock.includes(stocked) : quantity >= minStock);
+      const matching = JSON.parse(form.dataset.facets).filter(([supplier, price, type, size, difficulty, amount, stocked, width, length, onSale, everyKeyword, line, linePackage, fiber, thickness, kind, quantity]) => {
         return (suppliers.length === 0 || suppliers.includes(supplier)) && (!lineSuppliers.includes(supplier) || lines.includes(line)) &&
           (!packageLines.includes(line) || packages.includes(linePackage)) && priceMatch(price, amount) &&
           (types.length === 0 || types.includes(type)) && sizeMatch(size, width, length) &&
           (difficulties.length === 0 || difficulties.includes(difficulty)) && (fibers.length === 0 || fibers.includes(fiber)) &&
           (thicknesses.length === 0 || thicknesses.includes(thickness)) && (kinds.length === 0 || kinds.includes(kind)) &&
-          (stock.length === 0 || stock.includes(stocked)) && (!sale || onSale);
+          stockMatch(stocked, quantity) && (!sale || onSale);
       });
       const every = matching.filter((facet) => facet[10]).length;
       const total = every >= parseInt(form.dataset.minEveryKeywordMatches, 10) ? every : matching.length;
@@ -799,7 +807,7 @@
         const form = clear.closest('form');
         // a disabled box (ex: a supplier page's own supplier) stays as it is
         form.querySelectorAll('input[type="checkbox"]:not(:disabled)').forEach((input) => { input.checked = false; });
-        form.querySelectorAll('[data-filter-custom-price], [data-filter-custom-size]').forEach((input) => { input.value = ''; });
+        form.querySelectorAll('[data-filter-custom-price], [data-filter-custom-size], [data-filter-custom-stock]').forEach((input) => { input.value = ''; });
         updateTotal(form);
         return;
       }
@@ -819,6 +827,9 @@
     }, true);
 
     document.addEventListener('change', (event) => {
+      if (event.target.matches('input[name="stock[]"]') && event.target.checked) {
+        event.target.form.querySelectorAll('[data-filter-custom-stock]').forEach((input) => { input.value = ''; });
+      }
       if (event.target.matches('input[data-filter-single]') && event.target.checked) {
         event.target.form.querySelectorAll(`input[name="${event.target.name}"]`).forEach((input) => {
           if (input !== event.target) input.checked = false;
@@ -839,7 +850,8 @@
     });
 
     document.addEventListener('input', (event) => {
-      const ranges = event.target.matches('[data-filter-custom-price]') ? 'price' : event.target.matches('[data-filter-custom-size]') ? 'size' : null;
+      const ranges = event.target.matches('[data-filter-custom-price]') ? 'price' : event.target.matches('[data-filter-custom-size]') ? 'size' :
+        event.target.matches('[data-filter-custom-stock]') ? 'stock' : null;
       if (!ranges) return;
       if (!isNaN(positive(event.target.value))) {
         event.target.form.querySelectorAll(`input[name="${ranges}[]"]`).forEach((input) => { input.checked = false; });
@@ -849,7 +861,7 @@
     });
 
     document.addEventListener('submit', (event) => {
-      event.target.querySelectorAll('[data-filter-custom-price], [data-filter-custom-size]').forEach((input) => { input.disabled = isNaN(positive(input.value)); });
+      event.target.querySelectorAll('[data-filter-custom-price], [data-filter-custom-size], [data-filter-custom-stock]').forEach((input) => { input.disabled = isNaN(positive(input.value)); });
       if (!event.target.matches('.product-search')) return;
       if (event.target.dataset.searching) {
         event.preventDefault();
@@ -880,7 +892,7 @@
     // a page restored by the back button keeps the boxes and search buttons disabled on submit, so they're turned back
     // on, and a voice search's flag, so a typed search from it isn't saved as spoken
     window.addEventListener('pageshow', () => {
-      document.querySelectorAll('[data-filter-custom-price], [data-filter-custom-size]').forEach((input) => { input.disabled = false; });
+      document.querySelectorAll('[data-filter-custom-price], [data-filter-custom-size], [data-filter-custom-stock]').forEach((input) => { input.disabled = false; });
       document.querySelectorAll('[data-search-voice-flag]').forEach((input) => { input.remove(); });
       document.querySelectorAll('.product-search[data-searching]').forEach((form) => {
         delete form.dataset.searching;

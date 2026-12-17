@@ -96,6 +96,10 @@ class ProductFiltersComponent < ViewComponent::Base
     parts.any? ? "Price Range: #{parts.join(', ')}" : label('Price Range', @filter.selected_price_ranges)
   end
 
+  # the stock button's label: the minimum in stock when there is one (ex: "Stock: At least 3"), else how many stock
+  # options are checked
+  def stock_label = @filter.custom_stock? ? "Stock: At least #{@filter.min_stock}" : label('Stock', @filter.selected_stock)
+
   # the quilt size button's label: the custom size when there is one (ex: "Size: W 50″ – 70″, L 60″ & up"), else how
   # many quilt sizes are checked
   def quilt_size_label
@@ -123,6 +127,13 @@ class ProductFiltersComponent < ViewComponent::Base
   def price_boxes
     rows = [{ name: 'price', aria: 'price', min: @filter.min_price, max: @filter.max_price }]
     render(ProductFilterBoxesComponent.new(kind: :price, rows:, prefix: '$', step: @price_step || 'any', divider: @price_ranges))
+  end
+
+  # the minimum in stock box, in the filter bar and the filter drawer (ex: at least 3), as the alternative to in / out of
+  # stock
+  def stock_boxes
+    rows = [{ name: 'stock', label: 'At least', aria: 'quantity in stock', min: @filter.min_stock }]
+    render(ProductFilterBoxesComponent.new(kind: :stock, rows:, step: 1, max: false, placeholder: 'Qty'))
   end
 
   # the custom quilt size's min / max boxes, a row for width and (when the filter has one) length

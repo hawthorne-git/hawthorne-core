@@ -7,7 +7,7 @@
       <% if row[:label] %>
         <span class='product-filters__custom-size-side'><%= row[:label] %></span>
       <% end %>
-      <% [['min', 'Min', 'Minimum'], ['max', 'Max', 'Maximum']].each do |bound, placeholder, word| %>
+      <% bounds.each do |bound, placeholder, word| %>
         <% if bound == 'max' %>
           <span>to</span>
         <% end %>

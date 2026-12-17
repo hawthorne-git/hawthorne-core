@@ -69,6 +69,12 @@ class ProductSearch
 
   # how to read the shopper asking for products on sale (see ProductFilter's sale param). %{noun}: what one of the
   # listing's products is called
+  MIN_STOCK_NOTE = <<~NOTE
+    Minimum in stock (min_stock): a whole number only when the shopper asks for %{noun}s with at least that many in
+    stock (ex: "at least 5 in stock", "5 or more available" and "more than 4 in stock" are all 5); otherwise null. It
+    replaces the stock option, so pick stock "#{ANY_STOCK}" with it.
+  NOTE
+
   ON_SALE_NOTE = <<~NOTE
     On sale (on_sale): true only when the shopper asks for %{noun}s on sale, such as "on sale", "sale", "discounted",
     "marked down", "clearance", "deals" or "bargains"; otherwise false. A price limit can go with it (ex: "on sale under
@@ -156,7 +162,9 @@ class ProductSearch
       kind: answer['formats'],
       supplier: answer['suppliers'],
       sale: ('1' if @listing.sale && answer['on_sale']),
-      stock: [answer['stock']].compact - [ANY_STOCK],
+      # a minimum in stock wins over the stock option (as in ProductFilter)
+      stock: (([answer['stock']].compact - [ANY_STOCK]) unless answer['min_stock'].to_i.positive?),
+      min_stock: (answer['min_stock'] if answer['min_stock'].to_i.positive?),
       sort: (answer['sort'] unless answer['sort'] == ANY_SORT)
     }.merge(price_params(answer['min_price'], answer['max_price']), quilt_size_params(answer), thread_params(answer)).compact_blank
   end
@@ -347,6 +355,7 @@ class ProductSearch
         min_price: { anyOf: [{ type: 'number' }, { type: 'null' }] },
         max_price: { anyOf: [{ type: 'number' }, { type: 'null' }] },
         stock: { type: 'string', enum: ProductFilter::STOCK_STATUSES.keys + [ANY_STOCK] },
+        min_stock: { anyOf: [{ type: 'integer' }, { type: 'null' }] },
         sort: { type: 'string', enum: ProductFilter::SORTS.keys + [ANY_SORT] }
       }
       properties[:on_sale] = { type: 'boolean' } if @listing.sale
@@ -381,6 +390,7 @@ class ProductSearch
       (option_list('Thread line (pick every line the shopper names or clearly implies, such as by its weight or name; pick none otherwise)', thread_line_options) if @filter.thread_lines?),
       (option_list('Package (pick every package the shopper names or clearly implies, such as by its size or length; pick none otherwise)', package_options) if @filter.packages?),
       option_list("Stock (pick one, or \"#{ANY_STOCK}\")", ProductFilter::STOCK_STATUSES.to_a),
+      format(MIN_STOCK_NOTE, noun: @listing.noun),
       option_list("Sort (pick one only when the shopper asks for an order, such as \"highest price first\", \"most expensive\", \"cheapest first\" or \"alphabetical\"; otherwise \"#{ANY_SORT}\")", ProductFilter::SORTS.to_a),
       (format(ON_SALE_NOTE, noun: @listing.noun) if @listing.sale),
       format(KEYWORDS_NOTE, noun: @listing.noun)
