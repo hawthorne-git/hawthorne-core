@@ -34,7 +34,7 @@ class ProductFilter
     'extra-fine' => ['Extra Fine', nil, 20],
     'fine' => ['Fine', 20, 33],
     'medium' => ['Medium', 33, 50],
-    'heavy' => ['Heavy', 50, nil]
+    'thick' => ['Thick', 50, nil]
   }.freeze
 
   # the stock options, by param value: label (see Product#in_stock?)
