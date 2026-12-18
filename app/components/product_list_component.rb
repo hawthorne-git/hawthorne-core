@@ -34,6 +34,9 @@ class ProductListComponent < ViewComponent::Base
   # the quick view <dialog>'s id, which the card's plus button opens
   def quick_view_id(product) = "quick-view-#{product.token}"
 
+  # where the quick view fetches its details from when it first opens; the app's product_quick_view route
+  def quick_view_path(product) = helpers.product_quick_view_path(slug: product.url_slug)
+
   # -----------------------------------------------------------------------------
 
   private
