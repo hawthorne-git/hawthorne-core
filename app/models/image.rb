@@ -34,6 +34,14 @@ class Image < ActiveRecordBaseApp
 
   def id = image_id
 
+  # the large columns a long listing's images (see Product.preload_listing_images) don't read, so they aren't loaded:
+  # the visual description, which is only written for product search (see Ai::ImageVisualDescriptionJob)
+  LISTING_SKIPPED_COLUMNS = %w[visual_description visual_attrs].freeze
+
+  # every column but LISTING_SKIPPED_COLUMNS; reading a skipped one off the images raises
+  # ActiveModel::MissingAttributeError
+  scope :listing_columns, -> { select(*(column_names - LISTING_SKIPPED_COLUMNS).map { |column| arel_table[column] }) }
+
   # whether this is a product's supplier main image (see Product::SUPPLIER_MAIN_IMAGE_TYPE)
   def supplier_main_image? = image_type&.handle == Product::SUPPLIER_MAIN_IMAGE_TYPE
 
