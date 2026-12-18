@@ -599,7 +599,9 @@ class ProductFilter
     rank = "ts_rank_cd(products.search_vector, #{either.(keyword_groups.map(&:first))})"
     rank += " + #{RELATED_WEIGHT} * ts_rank_cd(products.search_vector, #{either.(related)})" if related.any?
     matched = groups.map { |group| "(products.search_vector @@ #{group})::int" }.join(' + ')
-    scope.select("products.*, #{rank} AS search_rank, #{matched} AS keywords_matched")
+    # the scope's own columns when it picks them (ex: Product.listing_columns), otherwise all of them
+    columns = scope.select_values.empty? ? 'products.*, ' : ''
+    scope.select("#{columns}#{rank} AS search_rank, #{matched} AS keywords_matched")
          .where("products.search_vector @@ (#{groups.join(' || ')})")
   end
 

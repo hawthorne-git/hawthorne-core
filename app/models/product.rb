@@ -23,6 +23,26 @@ class Product < ActiveRecordBaseApp
 
   def id = product_id
 
+  # the large columns a long listing (ex: /thread) doesn't read, so it doesn't load them: v2_attrs (not read by the
+  # app), and search_vector (used only inside keyword searches' sql; see ProductFilter#keyword_matches)
+  LISTING_SKIPPED_COLUMNS = %w[v2_attrs search_vector].freeze
+
+  # every column but LISTING_SKIPPED_COLUMNS; reading a skipped one off the products raises
+  # ActiveModel::MissingAttributeError
+  scope :listing_columns, -> { select(*(column_names - LISTING_SKIPPED_COLUMNS).map { |column| arel_table[column] }) }
+
+  # preloads a listing's products' images (product_images: { image: :image_type }), each image without its large
+  # columns (see Image.listing_columns); call it with only the products shown, after any filtering
+  def self.preload_listing_images(products)
+    preload = ->(records, association, scope = nil) do
+      ActiveRecord::Associations::Preloader.new(records:, associations: association, scope:).call
+    end
+    preload.(products, :product_images)
+    product_images = products.flat_map(&:product_images)
+    preload.(product_images, :image, Image.listing_columns)
+    preload.(product_images.filter_map(&:image), :image_type)
+  end
+
   # the storefront url's path segment: the name for people / search engines, then the token, which does the lookup
   # (ex: acorn-and-amber-oak-grove-quilt-kit-rtym372n6r9t). not to_param, which stays the id for the admin's routes
   def url_slug = "#{handle.parameterize}-#{token.downcase}"

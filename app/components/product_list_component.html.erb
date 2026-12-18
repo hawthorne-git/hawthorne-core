@@ -31,30 +31,104 @@
           </div>
         </div>
 
-        <%# quick view: opened by the plus button above; closed by the x, escape, or a click on the backdrop %>
-        <dialog id='<%= quick_view_id(product) %>' class='quick-view' aria-label='<%= product.handle %>'>
-          <%= render ProductDetailsComponent.new(product:, logged_in: @logged_in, dialog_id: quick_view_id(product)) %>
+        <%# quick view: opened by the plus button above, which fetches its details the first time (rendering every
+            product's details up front made long listings slow); closed by the x, escape, or a click on the backdrop %>
+        <dialog id='<%= quick_view_id(product) %>' class='quick-view' aria-label='<%= product.handle %>' data-quick-view-url='<%= quick_view_path(product) %>'>
+          <p class='quick-view__status'>Loading&hellip;</p>
         </dialog>
       </li>
     <% end %>
   </ul>
+  <% if @total %>
+    <p class='product-list__shown' aria-live='polite'>
+      Showing <span data-shown-count><%= number_with_delimiter(@products.size) %></span> of <%= number_with_delimiter(@total) %> <%= @noun %>
+    </p>
+  <% end %>
+  <% if @more_path %>
+    <div class='product-list__more'>
+      <%= link_to 'Load more', @more_path, class: 'product-list__more-link', data: { load_more: true } %>
+    </div>
+  <% end %>
 
   <script>
-    // quick view behavior the browser doesn't provide: closing on a backdrop click, and opening / closing for browsers
-    // without invoker commands (commandfor / command). registered once per page.
+    // quick view behavior the browser doesn't provide: fetching its details the first time it opens, closing on a
+    // backdrop click, and opening / closing for browsers without invoker commands (commandfor / command). registered
+    // once per page.
     if (!window.quickViewReady) {
       window.quickViewReady = true;
+
+      // fills a quick view with its product's details (see ProductsController#quick_view); a failed fetch says so,
+      // and is tried again the next time it opens
+      const loadQuickView = (dialog) => {
+        if (dialog.dataset.quickViewLoaded) return;
+        dialog.dataset.quickViewLoaded = 'true';
+        fetch(dialog.dataset.quickViewUrl, { headers: { Accept: 'text/html' } })
+          .then((response) => {
+            if (!response.ok) throw new Error(`quick view failed: ${response.status}`);
+            return response.text();
+          })
+          .then((html) => {
+            dialog.innerHTML = html;
+            // scripts set through innerHTML don't run (ex: the gallery arrows'), so swap each for a copy that does
+            dialog.querySelectorAll('script').forEach((script) => {
+              const copy = document.createElement('script');
+              copy.textContent = script.textContent;
+              script.replaceWith(copy);
+            });
+            dialog.querySelector('[autofocus]')?.focus();
+          })
+          .catch(() => {
+            delete dialog.dataset.quickViewLoaded;
+            dialog.innerHTML = "<p class='quick-view__status'>This product couldn't be loaded. Close and try again.</p>";
+          });
+      };
+
       document.addEventListener('click', (event) => {
         if (event.target.matches('dialog.quick-view')) {
           event.target.close();
           return;
         }
         const invoker = event.target.closest('.product-list__grid button[commandfor]');
-        if (invoker && !('command' in HTMLButtonElement.prototype)) {
-          const dialog = document.getElementById(invoker.getAttribute('commandfor'));
-          invoker.getAttribute('command') === 'show-modal' ? dialog.showModal() : dialog.close();
+        if (!invoker) return;
+        const dialog = document.getElementById(invoker.getAttribute('commandfor'));
+        const opening = invoker.getAttribute('command') === 'show-modal';
+        if (opening) loadQuickView(dialog);
+        if (!('command' in HTMLButtonElement.prototype)) {
+          opening ? dialog.showModal() : dialog.close();
         }
       });
+
+      // load more: fetches the listing's next page and adds its cards below these, along with its own Load more link
+      // (none on the last page), and counts them into the Showing line. listened for while capturing, so it runs
+      // before the filters' handler, which would otherwise swap the whole listing for the next page (see
+      // ProductFiltersComponent); a new tab / window (ctrl, cmd, shift or middle click) opens the page as usual
+      document.addEventListener('click', (event) => {
+        const link = event.target.closest('[data-load-more]');
+        if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (link.getAttribute('aria-busy')) return;
+        const more = link.closest('.product-list__more');
+        const grid = more.parentElement.querySelector('.product-list__grid');
+        const shown = more.parentElement.querySelector('[data-shown-count]');
+        link.setAttribute('aria-busy', 'true');
+        link.textContent = 'Loading\u2026';
+        fetch(link.href, { headers: { Accept: 'text/html' } })
+          .then((response) => {
+            if (!response.ok) throw new Error(`load more failed: ${response.status}`);
+            return response.text();
+          })
+          .then((html) => {
+            const page = new DOMParser().parseFromString(html, 'text/html');
+            grid.append(...page.querySelectorAll('.product-list__grid > li'));
+            if (shown) shown.textContent = grid.children.length.toLocaleString('en-US');
+            const next = page.querySelector('.product-list__more');
+            next ? more.replaceWith(next) : more.remove();
+          })
+          .catch(() => {
+            link.removeAttribute('aria-busy');
+            link.textContent = 'Couldn\u2019t load more. Try again';
+          });
+      }, true);
     }
   </script>
 <% end %>
