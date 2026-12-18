@@ -9,9 +9,17 @@ class ProductListComponent < ViewComponent::Base
   # products: preload product_images: { image: :image_type } and
   # supplier_product_profile: [:supplier, :supplier_product_profile_prices] to avoid a query per product
   # logged_in: whether the shopper is signed in, so members see their member price
-  def initialize(products:, logged_in:)
+  # more_path: the listing's next page, which a Load more link below the cards adds to them (opens without javascript);
+  # nil on the last page, or for a listing shown whole
+  # total: how many products the whole listing has, shown below the cards as how many of them are showing (ex: Showing
+  # 60 of 7,077 threads), which Load more keeps up to date; nil to leave it out
+  # noun: what the products are called in that line (ex: threads)
+  def initialize(products:, logged_in:, more_path: nil, total: nil, noun: 'products')
     @products = products
     @logged_in = logged_in
+    @more_path = more_path
+    @total = total
+    @noun = noun
   end
 
   # -----------------------------------------------------------------------------

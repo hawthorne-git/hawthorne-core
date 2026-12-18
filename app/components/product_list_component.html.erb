@@ -39,6 +39,16 @@
       </li>
     <% end %>
   </ul>
+  <% if @total %>
+    <p class='product-list__shown' aria-live='polite'>
+      Showing <span data-shown-count><%= number_with_delimiter(@products.size) %></span> of <%= number_with_delimiter(@total) %> <%= @noun %>
+    </p>
+  <% end %>
+  <% if @more_path %>
+    <div class='product-list__more'>
+      <%= link_to 'Load more', @more_path, class: 'product-list__more-link', data: { load_more: true } %>
+    </div>
+  <% end %>
 
   <script>
     // quick view behavior the browser doesn't provide: fetching its details the first time it opens, closing on a
@@ -87,6 +97,38 @@
           opening ? dialog.showModal() : dialog.close();
         }
       });
+
+      // load more: fetches the listing's next page and adds its cards below these, along with its own Load more link
+      // (none on the last page), and counts them into the Showing line. listened for while capturing, so it runs
+      // before the filters' handler, which would otherwise swap the whole listing for the next page (see
+      // ProductFiltersComponent); a new tab / window (ctrl, cmd, shift or middle click) opens the page as usual
+      document.addEventListener('click', (event) => {
+        const link = event.target.closest('[data-load-more]');
+        if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (link.getAttribute('aria-busy')) return;
+        const more = link.closest('.product-list__more');
+        const grid = more.parentElement.querySelector('.product-list__grid');
+        const shown = more.parentElement.querySelector('[data-shown-count]');
+        link.setAttribute('aria-busy', 'true');
+        link.textContent = 'Loading\u2026';
+        fetch(link.href, { headers: { Accept: 'text/html' } })
+          .then((response) => {
+            if (!response.ok) throw new Error(`load more failed: ${response.status}`);
+            return response.text();
+          })
+          .then((html) => {
+            const page = new DOMParser().parseFromString(html, 'text/html');
+            grid.append(...page.querySelectorAll('.product-list__grid > li'));
+            if (shown) shown.textContent = grid.children.length.toLocaleString('en-US');
+            const next = page.querySelector('.product-list__more');
+            next ? more.replaceWith(next) : more.remove();
+          })
+          .catch(() => {
+            link.removeAttribute('aria-busy');
+            link.textContent = 'Couldn\u2019t load more. Try again';
+          });
+      }, true);
     }
   </script>
 <% end %>
