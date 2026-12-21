@@ -13,13 +13,14 @@
           <% if photos.one? %>
             <%= link_to image_for(product, photos.first), product_path(product), class: 'product-card__image-link', tabindex: -1, 'aria-hidden': true %>
           <% else %>
-            <%# its photos, one showing at a time; the arrows on hover flip through them (see the script below) %>
+            <%# its photos, one showing at a time; the arrows on hover flip through them (see the script below), with no
+                previous arrow on the first photo and no next arrow on the last %>
             <%= link_to product_path(product), class: 'product-card__image-link', tabindex: -1, 'aria-hidden': true do %>
               <% photos.each_with_index do |photo, index| %>
                 <span class='product-card__photo' data-card-photo<%= ' hidden' unless index.zero? %>><%= image_for(product, photo) %></span>
               <% end %>
             <% end %>
-            <button type='button' class='product-card__photo-arrow product-card__photo-arrow--prev' aria-label='Previous photo: <%= product.handle %>' data-card-photo-step='-1'>
+            <button type='button' class='product-card__photo-arrow product-card__photo-arrow--prev' aria-label='Previous photo: <%= product.handle %>' data-card-photo-step='-1' hidden>
               <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
                 <path d='M12 5l-5 5 5 5' />
               </svg>
@@ -132,14 +133,21 @@
           });
       };
 
-      // a card's photo arrows show its previous / next photo, wrapping around at either end
+      // a card's photo arrows show its previous / next photo, the previous arrow hidden on the first photo and the next on
+      // the last (focus moves to the other arrow when the clicked one hides)
       document.addEventListener('click', (event) => {
         const arrow = event.target.closest('.product-list__grid [data-card-photo-step]');
         if (!arrow) return;
         const photos = [...arrow.closest('.product-card__media').querySelectorAll('[data-card-photo]')];
         const current = photos.findIndex((photo) => !photo.hidden);
-        const next = (current + Number(arrow.dataset.cardPhotoStep) + photos.length) % photos.length;
+        const next = Math.min(Math.max(current + Number(arrow.dataset.cardPhotoStep), 0), photos.length - 1);
         photos.forEach((photo, i) => { photo.hidden = i !== next; });
+        const media = arrow.closest('.product-card__media');
+        const prev = media.querySelector('[data-card-photo-step="-1"]');
+        const forward = media.querySelector('[data-card-photo-step="1"]');
+        prev.hidden = next === 0;
+        forward.hidden = next === photos.length - 1;
+        if (arrow.hidden) (arrow === prev ? forward : prev).focus();
       });
 
       // a card's heart: saved / not saved (not saved anywhere yet)

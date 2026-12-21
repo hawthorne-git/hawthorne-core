@@ -59,6 +59,12 @@ class ProductFilter
     'color' => 'Color'
   }.freeze
 
+  # the sort offered first (and the default) by a listing with featured products: them first, in their featured order,
+  # then the rest by name
+  FEATURED_SORTS = {
+    'featured' => 'Featured'
+  }.freeze
+
   # the sort offered while the listing is searched, first (and the default): the best keyword matches first
   SEARCH_SORTS = {
     'best-match' => 'Best Match'
@@ -105,7 +111,8 @@ class ProductFilter
   # logged_in: whether the shopper is signed in, so members are filtered / sorted by their member price
   # type_attr: the key of the product attr the type filter looks at (ex: 'project'); nil for no type filter
   # quilt_size_attr: the key of the product attr holding a quilt's width in inches (ex: 'width'), which the quilt size
-  #   filter groups by while the QUILT_TYPE type is selected; nil for no quilt size filter
+  #   filter groups by while the QUILT_TYPE type (or no type) is selected, counting only quilts; nil for no quilt size
+  #   filter
   # quilt_length_attr: the key of the product attr holding a quilt's length in inches (ex: 'length'), for the custom
   #   quilt size's min / max length; nil for a custom quilt size by width only
   # difficulty_attr: the key of the product attr the difficulty filter looks at (ex: 'difficulty'); nil for no
@@ -115,8 +122,10 @@ class ProductFilter
   #   for no thread line / package filter
   # thread_color_attr: the key of the Reference product attr holding a thread's color (a thread_colors id, ex:
   #   'thread_color'), which the color sort orders by (see COLOR_SORTS); nil for no color sort
+  # featured_ids: product ids in their featured order (ex: a featured placement's), which the featured sort puts first
+  #   (see FEATURED_SORTS); nil or none for no featured sort
   def initialize(scope, params:, logged_in:, type_attr: nil, quilt_size_attr: nil, quilt_length_attr: nil,
-                 difficulty_attr: nil, thread_line_attr: nil, thread_color_attr: nil)
+                 difficulty_attr: nil, thread_line_attr: nil, thread_color_attr: nil, featured_ids: nil)
     @logged_in = logged_in
     @search = params[:search].to_s.squish.presence
     @keywords = Array(params[:keywords]).filter_map { |keyword| self.class.keyword_param(keyword) }.uniq.first(MAX_KEYWORDS)
@@ -129,6 +138,7 @@ class ProductFilter
     @difficulty_attr = difficulty_attr&.to_s
     @thread_line_attr = thread_line_attr&.to_s
     @thread_color_attr = thread_color_attr&.to_s
+    @featured_ids = Array(featured_ids)
     @selected_types = (Array(params[:type]).map(&:to_s) & types).first(1)
     if quilt_size_filter?
       @min_width, @max_width = number_range_params(params[:min_width], params[:max_width])
@@ -178,10 +188,11 @@ class ProductFilter
     @filtered ||= sorted(@products.select { |product| matches?(product) })
   end
 
-  # the sort options: SEARCH_SORTS first (and the default) while the listing is searched, then COLOR_SORTS (with a
-  # thread color attr), then SORTS
+  # the sort options: SEARCH_SORTS first (and the default) while the listing is searched, then FEATURED_SORTS (with
+  # featured ids), then COLOR_SORTS (with a thread color attr), then SORTS
   def sorts
     listing_sorts = @thread_color_attr ? COLOR_SORTS.merge(SORTS) : SORTS
+    listing_sorts = FEATURED_SORTS.merge(listing_sorts) if @featured_ids.any?
     searched? ? SEARCH_SORTS.merge(listing_sorts) : listing_sorts
   end
 
@@ -284,15 +295,15 @@ class ProductFilter
   # whether the listing offers the quilt size filter (its section shows in the filter drawer while quilt is checked)
   def quilt_sizes? = @quilt_size_attr.present? && types.include?(QUILT_TYPE)
 
-  # whether the quilt size filter applies: only while the quilt type is selected
-  def quilt_size_filter? = quilt_sizes? && @selected_types == [QUILT_TYPE]
+  # whether the quilt size filter applies: while the quilt type is selected, or no type is (when it matches only quilts)
+  def quilt_size_filter? = quilt_sizes? && (@selected_types.empty? || @selected_types == [QUILT_TYPE])
 
   # whether the custom quilt size has a min / max length (as well as width)
   def quilt_lengths? = quilt_sizes? && @quilt_length_attr.present?
 
-  # the quilt size options: [key, label, count], counting the products that match the other filters
+  # the quilt size options: [key, label, count], counting the quilts that match the other filters
   def quilt_size_options
-    matching = @products.select { |product| matches?(product, except: [:size, :keywords]) }
+    matching = @products.select { |product| type(product) == QUILT_TYPE && matches?(product, except: [:size, :keywords]) }
     QUILT_SIZES.map do |key, (label, min, max)|
       [key, label, keyword_count(matching.select { |product| in_range?(quilt_width(product), min, max) })]
     end
@@ -475,13 +486,17 @@ class ProductFilter
 
   private
 
-  # by name, by best keyword match (more keywords matched, then search_rank, then name: so with partial keyword
-  # matches, the ones matching every keyword come first), by color (see color_sort_key, then name) or by the shopper's
-  # price (then name); products without a price go last. a name / color / price sort orders every product the same
+  # by name, by featured (the featured ids in their order, then the rest by name), by best keyword match (more keywords
+  # matched, then search_rank, then name: so with partial keyword matches, the ones matching every keyword come first),
+  # by color (see color_sort_key, then name) or by the shopper's price (then name); products without a price go last. a
+  # name / featured / color / price sort orders every product the same
   # way, partial keyword matches or not
   def sorted(products)
     by_name = products.sort_by { |product| product.handle.downcase }
     return by_name if @sort == 'name'
+    if @sort == 'featured'
+      return by_name.sort_by.with_index { |product, i| [@featured_ids.index(product.product_id) || @featured_ids.size, i] }
+    end
     return by_name.sort_by.with_index { |product, i| [color_sort_key(product), i] } if @sort == 'color'
     if @sort == 'best-match'
       return by_name.sort_by.with_index do |product, i|
@@ -668,9 +683,12 @@ class ProductFilter
     @selected_types.empty? || @selected_types.include?(type(product))
   end
 
+  # a selected size matches only quilts (with no type selected, the other products would otherwise match a custom size
+  # by their own width)
   def quilt_size_match?(product)
+    return true if !custom_quilt_size? && @selected_quilt_sizes.empty?
+    return false unless type(product) == QUILT_TYPE
     return quilt_size_limit_match?(product) if custom_quilt_size?
-    return true if @selected_quilt_sizes.empty?
     @selected_quilt_sizes.any? { |key| in_range?(quilt_width(product), *QUILT_SIZES[key].drop(1)) }
   end
 
