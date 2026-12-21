@@ -6,15 +6,46 @@
       <%
         regular = regular_price(product)
         shopper = shopper_price(product)
+        photos = photos_for(product)
       %>
       <li class='product-card'>
         <div class='product-card__media'>
-          <%= link_to image_for(product), product_path(product), class: 'product-card__image-link', tabindex: -1, 'aria-hidden': true %>
-          <button type='button' class='product-card__quick-view' commandfor='<%= quick_view_id(product) %>' command='show-modal' aria-label='Quick view: <%= product.handle %>'>
-            <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true'>
-              <path d='M12 6v12M6 12h12' />
-            </svg>
-          </button>
+          <% if photos.one? %>
+            <%= link_to image_for(product, photos.first), product_path(product), class: 'product-card__image-link', tabindex: -1, 'aria-hidden': true %>
+          <% else %>
+            <%# its photos, one showing at a time; the arrows on hover flip through them (see the script below) %>
+            <%= link_to product_path(product), class: 'product-card__image-link', tabindex: -1, 'aria-hidden': true do %>
+              <% photos.each_with_index do |photo, index| %>
+                <span class='product-card__photo' data-card-photo<%= ' hidden' unless index.zero? %>><%= image_for(product, photo) %></span>
+              <% end %>
+            <% end %>
+            <button type='button' class='product-card__photo-arrow product-card__photo-arrow--prev' aria-label='Previous photo: <%= product.handle %>' data-card-photo-step='-1'>
+              <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+                <path d='M12 5l-5 5 5 5' />
+              </svg>
+            </button>
+            <button type='button' class='product-card__photo-arrow product-card__photo-arrow--next' aria-label='Next photo: <%= product.handle %>' data-card-photo-step='1'>
+              <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+                <path d='M8 5l5 5-5 5' />
+              </svg>
+            </button>
+          <% end %>
+          <% if @cart_button %>
+            <%# a bag with a plus: the quick view it opens is where the product is added to the cart %>
+            <button type='button' class='product-card__quick-view product-card__quick-view--cart' commandfor='<%= quick_view_id(product) %>' command='show-modal' aria-haspopup='dialog' aria-label='Add to cart: <%= product.handle %>'>
+              <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+                <path d='M5.5 8h13l-1 12h-11z' />
+                <path d='M9 8V6.5a3 3 0 0 1 6 0V8' />
+                <path d='M12 11.5v5M9.5 14h5' />
+              </svg>
+            </button>
+          <% else %>
+            <button type='button' class='product-card__quick-view' commandfor='<%= quick_view_id(product) %>' command='show-modal' aria-label='Quick view: <%= product.handle %>'>
+              <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true'>
+                <path d='M12 6v12M6 12h12' />
+              </svg>
+            </button>
+          <% end %>
         </div>
         <div class='product-card__body'>
           <p class='product-card__supplier'><%= product.supplier_product_profile.supplier.handle %></p>
@@ -29,6 +60,17 @@
               <% end %>
             </p>
           </div>
+          <% if (details = details_for(product)) %>
+            <p class='product-card__details'><%= details %></p>
+          <% end %>
+          <% if @heart %>
+            <%# toggles on a click (see the script below); not saved anywhere yet %>
+            <button type='button' class='product-card__heart' aria-label='Save <%= product.handle %>' aria-pressed='false' data-card-heart>
+              <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linejoin='round' aria-hidden='true'>
+                <path d='M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z' />
+              </svg>
+            </button>
+          <% end %>
         </div>
 
         <%# quick view: opened by the plus button above, which fetches its details the first time (rendering every
@@ -39,14 +81,21 @@
       </li>
     <% end %>
   </ul>
-  <% if @total %>
+  <% if @total && !@more_text %>
     <p class='product-list__shown' aria-live='polite'>
       Showing <span data-shown-count><%= number_with_delimiter(@products.size) %></span> of <%= number_with_delimiter(@total) %> <%= @noun %>
     </p>
   <% end %>
   <% if @more_path %>
     <div class='product-list__more'>
-      <%= link_to 'Load more', @more_path, class: 'product-list__more-link', data: { load_more: true } %>
+      <%= link_to @more_path, class: 'product-list__more-link', data: { load_more: true } do %>
+        <% if @more_text %>
+          <%# the count in it is kept up to date by Load more, like the Showing line's %>
+          <%= @more_text %> (<span data-shown-count><%= number_with_delimiter(@products.size) %></span> of <%= number_with_delimiter(@total) %>)
+        <% else %>
+          Load more
+        <% end %>
+      <% end %>
     </div>
   <% end %>
 
@@ -83,6 +132,22 @@
           });
       };
 
+      // a card's photo arrows show its previous / next photo, wrapping around at either end
+      document.addEventListener('click', (event) => {
+        const arrow = event.target.closest('.product-list__grid [data-card-photo-step]');
+        if (!arrow) return;
+        const photos = [...arrow.closest('.product-card__media').querySelectorAll('[data-card-photo]')];
+        const current = photos.findIndex((photo) => !photo.hidden);
+        const next = (current + Number(arrow.dataset.cardPhotoStep) + photos.length) % photos.length;
+        photos.forEach((photo, i) => { photo.hidden = i !== next; });
+      });
+
+      // a card's heart: saved / not saved (not saved anywhere yet)
+      document.addEventListener('click', (event) => {
+        const heart = event.target.closest('.product-list__grid [data-card-heart]');
+        if (heart) heart.setAttribute('aria-pressed', heart.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      });
+
       document.addEventListener('click', (event) => {
         if (event.target.matches('dialog.quick-view')) {
           event.target.close();
@@ -109,7 +174,7 @@
         if (link.getAttribute('aria-busy')) return;
         const more = link.closest('.product-list__more');
         const grid = more.parentElement.querySelector('.product-list__grid');
-        const shown = more.parentElement.querySelector('[data-shown-count]');
+        const shown = more.parentElement.querySelector('.product-list__shown [data-shown-count]');
         link.setAttribute('aria-busy', 'true');
         link.textContent = 'Loading\u2026';
         fetch(link.href, { headers: { Accept: 'text/html' } })
@@ -120,8 +185,11 @@
           .then((html) => {
             const page = new DOMParser().parseFromString(html, 'text/html');
             grid.append(...page.querySelectorAll('.product-list__grid > li'));
-            if (shown) shown.textContent = grid.children.length.toLocaleString('en-US');
+            const count = grid.children.length.toLocaleString('en-US');
+            if (shown) shown.textContent = count;
             const next = page.querySelector('.product-list__more');
+            // the next link's own count is its page's alone, so it gets the count of every card shown
+            next?.querySelectorAll('[data-shown-count]').forEach((nextShown) => { nextShown.textContent = count; });
             next ? more.replaceWith(next) : more.remove();
           })
           .catch(() => {

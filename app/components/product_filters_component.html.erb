@@ -8,7 +8,7 @@
       <circle cx='9' cy='9' r='5.5' />
       <path d='M13 13l4 4' />
     </svg>
-    <input type='search' name='q' value='<%= @filter.search %>' class='product-search__input' aria-label='Search' placeholder='Describe what you’re looking for, like <%= @search_example %>' autocomplete='off' maxlength='<%= ProductSearch::MAX_LENGTH %>'>
+    <input type='search' name='q' value='<%= @filter.search %>' class='product-search__input' aria-label='Search' placeholder='<%= @search_placeholder %>' autocomplete='off' maxlength='<%= ProductSearch::MAX_LENGTH %>'>
     <%# voice search: shown only in browsers that can turn speech into text (see the script below) %>
     <button type='button' class='product-search__voice' aria-label='Search by voice' aria-pressed='false' title='Search by voice' data-search-voice hidden>
       <svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
@@ -324,17 +324,17 @@
       <%= hidden_fields(:stock, :min_stock) %>
     <% end %>
 
-    <%# clears every filter and the search, keeping the sort %>
-    <% if clearable? %>
+    <%# clears every filter and the search, keeping the sort (in the selected filters' row, when there's one) %>
+    <% if clearable? && !@selected_row %>
       <%= link_to 'Clear all', cleared_path, class: 'product-filters__clear' %>
     <% end %>
   </div>
 
   <div class='product-filters__right'>
-    <span class='product-filters__total'><%= pluralize(@filter.products.size, 'item') %></span>
+    <span class='product-filters__total'><%= pluralize(number_with_delimiter(@filter.products.size), @noun) %></span>
     <details class='product-filters__dropdown'>
       <summary class='product-filters__chip<%= ' product-filters__chip--active' unless @filter.default_sort? %>'>
-        Sort By
+        <%= sort_label %>
         <svg class='product-filters__chevron' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
           <path d='M5 8l5 5 5-5' />
         </svg>
@@ -354,6 +354,22 @@
       </div>
     </details>
   </div>
+
+  <%# the selected filters, each removed by its x, then clear all (see selected_row) %>
+  <% if @selected_row && clearable? %>
+    <div class='product-filters__selected'>
+      <span class='product-filters__selected-label'>Showing:</span>
+      <% selected_filters.each do |text, path| %>
+        <%= link_to path, class: 'product-filters__selected-filter', 'aria-label': "Remove #{text}" do %>
+          <%= text %>
+          <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' aria-hidden='true'>
+            <path d='M6 6l8 8M14 6l-8 8' />
+          </svg>
+        <% end %>
+      <% end %>
+      <%= link_to 'Clear all', cleared_path, class: 'product-filters__clear' %>
+    </div>
+  <% end %>
 <% end %>
 
 <%# the filter drawer: every filter in one window on the left, opened by the filter button; nothing applies until view %>

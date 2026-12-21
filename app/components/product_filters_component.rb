@@ -24,8 +24,15 @@ class ProductFiltersComponent < ViewComponent::Base
   # supplier_filter: whether there's a supplier filter; without one (for a listing of one supplier's products, ex:
   #   /aspo-thread, whose controller always selects that supplier) it has no dropdown, its drawer section is hidden,
   #   and it's left out of the listing's urls
+  # search_placeholder: the search box's whole placeholder, in place of the one search_example goes in (ex: 'Try “lap
+  #   quilt kit in stock under $100”')
+  # noun: what the item count calls the products (ex: 'kit' for "99 kits")
+  # short_labels: whether the price range dropdown is just Price, and sort by names the selected sort (ex: "Sort: Name")
+  # selected_row: whether the selected filters show in a row below the bar (Showing: In Stock ×, Lap & Throw ×, Clear
+  #   all), each removed by its x; Clear all moves there from the bar
   def initialize(filter:, url:, search: false, search_example: 'a lap quilt kit in stock', price_chip: true,
-                 stock_chip: true, sale: true, price_ranges: true, price_step: nil, supplier_filter: true)
+                 stock_chip: true, sale: true, price_ranges: true, price_step: nil, supplier_filter: true,
+                 search_placeholder: nil, noun: 'item', short_labels: false, selected_row: false)
     @filter = filter
     @url = url
     @search = search
@@ -36,6 +43,10 @@ class ProductFiltersComponent < ViewComponent::Base
     @price_ranges = price_ranges
     @price_step = price_step
     @supplier_filter = supplier_filter
+    @search_placeholder = search_placeholder || "Describe what you’re looking for, like #{search_example}"
+    @noun = noun
+    @short_labels = short_labels
+    @selected_row = selected_row
   end
 
   # -----------------------------------------------------------------------------
@@ -81,19 +92,59 @@ class ProductFiltersComponent < ViewComponent::Base
     @filter.keyword_groups.map { |word, related| ["“#{word}”", ("Also matches: #{related.join(', ')}" if related.any?)] }
   end
 
+  # the sort by button's label: with short labels, the selected sort (ex: "Sort: Price: Low to High")
+  def sort_label = @short_labels ? "Sort: #{@filter.sorts[@filter.sort]}" : 'Sort By'
+
+  # the selected filters, each with this listing's url without it, for the row of selected filters (see selected_row):
+  # [label, path]. the thread lines and packages aren't in it (no listing with the row has them)
+  def selected_filters
+    selected = []
+    @filter.selected_types.each { |type| selected << [@filter.type_label(type), listing_path(type: @filter.selected_types - [type])] }
+    @filter.selected_quilt_sizes.each do |size|
+      selected << [ProductFilter::QUILT_SIZES[size].first, listing_path(size: @filter.selected_quilt_sizes - [size])]
+    end
+    if @filter.custom_quilt_size?
+      selected << [quilt_size_label, listing_path(min_width: nil, max_width: nil, min_length: nil, max_length: nil)]
+    end
+    @filter.selected_difficulties.each do |difficulty|
+      selected << [@filter.difficulty_label(difficulty), listing_path(difficulty: @filter.selected_difficulties - [difficulty])]
+    end
+    @filter.selected_fibers.each { |fiber| selected << [@filter.fiber_label(fiber), listing_path(fiber: @filter.selected_fibers - [fiber])] }
+    @filter.selected_thicknesses.each do |thickness|
+      selected << [ProductFilter::THICKNESSES[thickness].first, listing_path(thickness: @filter.selected_thicknesses - [thickness])]
+    end
+    @filter.selected_kinds.each { |kind| selected << [@filter.kind_label(kind), listing_path(kind: @filter.selected_kinds - [kind])] }
+    if @supplier_filter
+      @filter.supplier_options.each do |supplier, _|
+        next unless @filter.selected_supplier_tokens.include?(supplier.token)
+        selected << [supplier.handle, listing_path(supplier: @filter.selected_supplier_tokens - [supplier.token])]
+      end
+    end
+    selected << ['On Sale', listing_path(sale: nil)] if @filter.on_sale?
+    @filter.selected_price_ranges.each do |range|
+      selected << [ProductFilter::PRICE_RANGES[range].first, listing_path(price: @filter.selected_price_ranges - [range])]
+    end
+    selected << [price_text, listing_path(min_price: nil, max_price: nil)] if @filter.custom_price?
+    @filter.selected_stock.each do |stock|
+      selected << [ProductFilter::STOCK_STATUSES[stock], listing_path(stock: @filter.selected_stock - [stock])]
+    end
+    selected << ["At least #{@filter.min_stock} in stock", listing_path(min_stock: nil)] if @filter.custom_stock?
+    selected
+  end
+
   # the price range button's label: on sale when it's checked, then the custom price when there is one (ex: "Price
   # Range: On Sale, Up to $90"), else how many price ranges are checked (ex: "Price Range (2)", "Price Range: On Sale,
-  # 2 ranges")
+  # 2 ranges"). with short labels, Price in place of Price Range
   def price_range_label
+    name = @short_labels ? 'Price' : 'Price Range'
     parts = []
     parts << 'On Sale' if @filter.on_sale?
     if @filter.custom_price?
-      min, max = [@filter.min_price, @filter.max_price].map { |price| price && number_to_currency(price, precision: (price % 1).zero? ? 0 : 2) }
-      parts << range_text(min, max)
+      parts << price_text
     elsif @filter.on_sale? && @filter.selected_price_ranges.any?
       parts << pluralize(@filter.selected_price_ranges.size, 'range')
     end
-    parts.any? ? "Price Range: #{parts.join(', ')}" : label('Price Range', @filter.selected_price_ranges)
+    parts.any? ? "#{name}: #{parts.join(', ')}" : label(name, @filter.selected_price_ranges)
   end
 
   # the stock button's label: the minimum in stock when there is one (ex: "Stock: At least 3"), else how many stock
@@ -148,6 +199,12 @@ class ProductFiltersComponent < ViewComponent::Base
   # -----------------------------------------------------------------------------
 
   private
+
+  # the custom price as text (ex: "$50 – $90", "Up to $90")
+  def price_text
+    min, max = [@filter.min_price, @filter.max_price].map { |price| price && number_to_currency(price, precision: (price % 1).zero? ? 0 : 2) }
+    range_text(min, max)
+  end
 
   # a number without a needless decimal (ex: 90 rather than 90.0)
   def number_box_value(number) = number && ((number % 1).zero? ? number.to_i : number)
