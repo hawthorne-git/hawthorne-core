@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict ZUZKi1ei35dmtg88Vg3O1cOa5L2mkOMXxPnVXk9JWpL3cJdSWNACVTOHHByoRsj
+\restrict XxwcErcCxgY1d5odlWhlxYh0aMt0F7FaE9WyCin2iAbYf6hchYjLjHEVRjxNk9b
 
 -- Dumped from database version 18.7 (Debian 18.7-1.pgdg12+5)
 -- Dumped by pg_dump version 18.4
@@ -119,16 +119,16 @@ CREATE TABLE public.ai_model_prompts (
     default_prompt boolean DEFAULT false NOT NULL,
     update_existing boolean DEFAULT false NOT NULL
 );
-ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN ai_model_prompt_id SET (pg_attver=876492441688);
-ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN ai_model_id SET (pg_attver=876492441688);
-ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN ai_prompt_id SET (pg_attver=876492441688);
-ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN created_at SET (pg_attver=876492441688);
-ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN updated_at SET (pg_attver=876492441688);
-ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN deleted SET (pg_attver=876492441688);
-ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN deleted_at SET (pg_attver=876492441688);
-ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN max_tokens SET (pg_attver=876492441688);
-ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN default_prompt SET (pg_attver=876492441688);
-ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN update_existing SET (pg_attver=876492441688);
+ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN ai_model_prompt_id SET (pg_attver=929827217200);
+ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN ai_model_id SET (pg_attver=929827217200);
+ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN ai_prompt_id SET (pg_attver=929827217200);
+ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN created_at SET (pg_attver=929827217200);
+ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN updated_at SET (pg_attver=929827217200);
+ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN deleted SET (pg_attver=929827217200);
+ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN deleted_at SET (pg_attver=929827217200);
+ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN max_tokens SET (pg_attver=929827217200);
+ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN default_prompt SET (pg_attver=929827217200);
+ALTER TABLE ONLY public.ai_model_prompts ALTER COLUMN update_existing SET (pg_attver=929827217200);
 
 
 --
@@ -163,18 +163,18 @@ CREATE TABLE public.ai_models (
     input_price_per_mtok numeric(10,4) NOT NULL,
     output_price_per_mtok numeric(10,4) NOT NULL
 );
-ALTER TABLE ONLY public.ai_models ALTER COLUMN ai_model_id SET (pg_attver=876492487640);
-ALTER TABLE ONLY public.ai_models ALTER COLUMN ai_vendor SET (pg_attver=876492487640);
-ALTER TABLE ONLY public.ai_models ALTER COLUMN display_handle SET (pg_attver=876492487640);
-ALTER TABLE ONLY public.ai_models ALTER COLUMN family SET (pg_attver=876492487640);
-ALTER TABLE ONLY public.ai_models ALTER COLUMN family_version SET (pg_attver=876492487640);
-ALTER TABLE ONLY public.ai_models ALTER COLUMN api_handle SET (pg_attver=876492487640);
-ALTER TABLE ONLY public.ai_models ALTER COLUMN created_at SET (pg_attver=876492487640);
-ALTER TABLE ONLY public.ai_models ALTER COLUMN updated_at SET (pg_attver=876492487640);
-ALTER TABLE ONLY public.ai_models ALTER COLUMN deleted SET (pg_attver=876492487640);
-ALTER TABLE ONLY public.ai_models ALTER COLUMN deleted_at SET (pg_attver=876492487640);
-ALTER TABLE ONLY public.ai_models ALTER COLUMN input_price_per_mtok SET (pg_attver=876492487640);
-ALTER TABLE ONLY public.ai_models ALTER COLUMN output_price_per_mtok SET (pg_attver=876492487640);
+ALTER TABLE ONLY public.ai_models ALTER COLUMN ai_model_id SET (pg_attver=929827270824);
+ALTER TABLE ONLY public.ai_models ALTER COLUMN ai_vendor SET (pg_attver=929827270824);
+ALTER TABLE ONLY public.ai_models ALTER COLUMN display_handle SET (pg_attver=929827270824);
+ALTER TABLE ONLY public.ai_models ALTER COLUMN family SET (pg_attver=929827270824);
+ALTER TABLE ONLY public.ai_models ALTER COLUMN family_version SET (pg_attver=929827270824);
+ALTER TABLE ONLY public.ai_models ALTER COLUMN api_handle SET (pg_attver=929827270824);
+ALTER TABLE ONLY public.ai_models ALTER COLUMN created_at SET (pg_attver=929827270824);
+ALTER TABLE ONLY public.ai_models ALTER COLUMN updated_at SET (pg_attver=929827270824);
+ALTER TABLE ONLY public.ai_models ALTER COLUMN deleted SET (pg_attver=929827270824);
+ALTER TABLE ONLY public.ai_models ALTER COLUMN deleted_at SET (pg_attver=929827270824);
+ALTER TABLE ONLY public.ai_models ALTER COLUMN input_price_per_mtok SET (pg_attver=929827270824);
+ALTER TABLE ONLY public.ai_models ALTER COLUMN output_price_per_mtok SET (pg_attver=929827270824);
 
 
 --
@@ -202,15 +202,24 @@ CREATE TABLE public.ai_prompt_types (
     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     deleted boolean DEFAULT false NOT NULL,
     deleted_at timestamp with time zone,
-    description text
+    description text,
+    supports_update_existing boolean DEFAULT false NOT NULL
 );
-ALTER TABLE ONLY public.ai_prompt_types ALTER COLUMN ai_prompt_type_id SET (pg_attver=876492528024);
-ALTER TABLE ONLY public.ai_prompt_types ALTER COLUMN handle SET (pg_attver=876492528024);
-ALTER TABLE ONLY public.ai_prompt_types ALTER COLUMN created_at SET (pg_attver=876492528024);
-ALTER TABLE ONLY public.ai_prompt_types ALTER COLUMN updated_at SET (pg_attver=876492528024);
-ALTER TABLE ONLY public.ai_prompt_types ALTER COLUMN deleted SET (pg_attver=876492528024);
-ALTER TABLE ONLY public.ai_prompt_types ALTER COLUMN deleted_at SET (pg_attver=876492528024);
-ALTER TABLE ONLY public.ai_prompt_types ALTER COLUMN description SET (pg_attver=876492528024);
+ALTER TABLE ONLY public.ai_prompt_types ALTER COLUMN ai_prompt_type_id SET (pg_attver=929827316552);
+ALTER TABLE ONLY public.ai_prompt_types ALTER COLUMN handle SET (pg_attver=929827316552);
+ALTER TABLE ONLY public.ai_prompt_types ALTER COLUMN created_at SET (pg_attver=929827316552);
+ALTER TABLE ONLY public.ai_prompt_types ALTER COLUMN updated_at SET (pg_attver=929827316552);
+ALTER TABLE ONLY public.ai_prompt_types ALTER COLUMN deleted SET (pg_attver=929827316552);
+ALTER TABLE ONLY public.ai_prompt_types ALTER COLUMN deleted_at SET (pg_attver=929827316552);
+ALTER TABLE ONLY public.ai_prompt_types ALTER COLUMN description SET (pg_attver=929827316552);
+ALTER TABLE ONLY public.ai_prompt_types ALTER COLUMN supports_update_existing SET (pg_attver=939624759920);
+
+
+--
+-- Name: COLUMN ai_prompt_types.supports_update_existing; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.ai_prompt_types.supports_update_existing IS 'whether its AI model prompts can update existing records (its job rewrites what another model prompt wrote)';
 
 
 --
@@ -241,14 +250,14 @@ CREATE TABLE public.ai_prompts (
     handle text NOT NULL,
     ai_prompt_type_id bigint NOT NULL
 );
-ALTER TABLE ONLY public.ai_prompts ALTER COLUMN ai_prompt_id SET (pg_attver=876492553504);
-ALTER TABLE ONLY public.ai_prompts ALTER COLUMN prompt SET (pg_attver=876492553504);
-ALTER TABLE ONLY public.ai_prompts ALTER COLUMN created_at SET (pg_attver=876492553504);
-ALTER TABLE ONLY public.ai_prompts ALTER COLUMN updated_at SET (pg_attver=876492553504);
-ALTER TABLE ONLY public.ai_prompts ALTER COLUMN deleted SET (pg_attver=876492553504);
-ALTER TABLE ONLY public.ai_prompts ALTER COLUMN deleted_at SET (pg_attver=876492553504);
-ALTER TABLE ONLY public.ai_prompts ALTER COLUMN handle SET (pg_attver=876492553504);
-ALTER TABLE ONLY public.ai_prompts ALTER COLUMN ai_prompt_type_id SET (pg_attver=876492553504);
+ALTER TABLE ONLY public.ai_prompts ALTER COLUMN ai_prompt_id SET (pg_attver=929827351288);
+ALTER TABLE ONLY public.ai_prompts ALTER COLUMN prompt SET (pg_attver=929827351288);
+ALTER TABLE ONLY public.ai_prompts ALTER COLUMN created_at SET (pg_attver=929827351288);
+ALTER TABLE ONLY public.ai_prompts ALTER COLUMN updated_at SET (pg_attver=929827351288);
+ALTER TABLE ONLY public.ai_prompts ALTER COLUMN deleted SET (pg_attver=929827351288);
+ALTER TABLE ONLY public.ai_prompts ALTER COLUMN deleted_at SET (pg_attver=929827351288);
+ALTER TABLE ONLY public.ai_prompts ALTER COLUMN handle SET (pg_attver=929827351288);
+ALTER TABLE ONLY public.ai_prompts ALTER COLUMN ai_prompt_type_id SET (pg_attver=929827351288);
 
 
 --
@@ -290,25 +299,25 @@ CREATE TABLE public.employees (
     developer_group boolean DEFAULT false,
     digital_printing_role boolean DEFAULT false NOT NULL
 );
-ALTER TABLE ONLY public.employees ALTER COLUMN employee_id SET (pg_attver=876492579544);
-ALTER TABLE ONLY public.employees ALTER COLUMN name SET (pg_attver=876492579544);
-ALTER TABLE ONLY public.employees ALTER COLUMN hawthorne_admin_passcode SET (pg_attver=876492579544);
-ALTER TABLE ONLY public.employees ALTER COLUMN deleted SET (pg_attver=876492579544);
-ALTER TABLE ONLY public.employees ALTER COLUMN created_at SET (pg_attver=876492579544);
-ALTER TABLE ONLY public.employees ALTER COLUMN updated_at SET (pg_attver=876492579544);
-ALTER TABLE ONLY public.employees ALTER COLUMN v2_attrs SET (pg_attver=876492579544);
-ALTER TABLE ONLY public.employees ALTER COLUMN deleted_at SET (pg_attver=876492579544);
-ALTER TABLE ONLY public.employees ALTER COLUMN login_name SET (pg_attver=876492579544);
-ALTER TABLE ONLY public.employees ALTER COLUMN hawthorne_admin_site_passcode SET (pg_attver=876492579544);
-ALTER TABLE ONLY public.employees ALTER COLUMN hr_role SET (pg_attver=876492579544);
-ALTER TABLE ONLY public.employees ALTER COLUMN admin_role SET (pg_attver=876492579544);
-ALTER TABLE ONLY public.employees ALTER COLUMN dev_ops_role SET (pg_attver=876492579544);
-ALTER TABLE ONLY public.employees ALTER COLUMN marketing_role SET (pg_attver=876492579544);
-ALTER TABLE ONLY public.employees ALTER COLUMN owner_role SET (pg_attver=876492579544);
-ALTER TABLE ONLY public.employees ALTER COLUMN customer_service_role SET (pg_attver=876492579544);
-ALTER TABLE ONLY public.employees ALTER COLUMN cut_group SET (pg_attver=876492579544);
-ALTER TABLE ONLY public.employees ALTER COLUMN developer_group SET (pg_attver=876492579544);
-ALTER TABLE ONLY public.employees ALTER COLUMN digital_printing_role SET (pg_attver=876492579544);
+ALTER TABLE ONLY public.employees ALTER COLUMN employee_id SET (pg_attver=929827382232);
+ALTER TABLE ONLY public.employees ALTER COLUMN name SET (pg_attver=929827382232);
+ALTER TABLE ONLY public.employees ALTER COLUMN hawthorne_admin_passcode SET (pg_attver=929827382232);
+ALTER TABLE ONLY public.employees ALTER COLUMN deleted SET (pg_attver=929827382232);
+ALTER TABLE ONLY public.employees ALTER COLUMN created_at SET (pg_attver=929827382232);
+ALTER TABLE ONLY public.employees ALTER COLUMN updated_at SET (pg_attver=929827382232);
+ALTER TABLE ONLY public.employees ALTER COLUMN v2_attrs SET (pg_attver=929827382232);
+ALTER TABLE ONLY public.employees ALTER COLUMN deleted_at SET (pg_attver=929827382232);
+ALTER TABLE ONLY public.employees ALTER COLUMN login_name SET (pg_attver=929827382232);
+ALTER TABLE ONLY public.employees ALTER COLUMN hawthorne_admin_site_passcode SET (pg_attver=929827382232);
+ALTER TABLE ONLY public.employees ALTER COLUMN hr_role SET (pg_attver=929827382232);
+ALTER TABLE ONLY public.employees ALTER COLUMN admin_role SET (pg_attver=929827382232);
+ALTER TABLE ONLY public.employees ALTER COLUMN dev_ops_role SET (pg_attver=929827382232);
+ALTER TABLE ONLY public.employees ALTER COLUMN marketing_role SET (pg_attver=929827382232);
+ALTER TABLE ONLY public.employees ALTER COLUMN owner_role SET (pg_attver=929827382232);
+ALTER TABLE ONLY public.employees ALTER COLUMN customer_service_role SET (pg_attver=929827382232);
+ALTER TABLE ONLY public.employees ALTER COLUMN cut_group SET (pg_attver=929827382232);
+ALTER TABLE ONLY public.employees ALTER COLUMN developer_group SET (pg_attver=929827382232);
+ALTER TABLE ONLY public.employees ALTER COLUMN digital_printing_role SET (pg_attver=929827382232);
 
 
 --
@@ -338,13 +347,13 @@ CREATE TABLE public.flagged_http_referers (
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
-ALTER TABLE ONLY public.flagged_http_referers ALTER COLUMN flagged_http_referer_id SET (pg_attver=876492634592);
-ALTER TABLE ONLY public.flagged_http_referers ALTER COLUMN http_referer SET (pg_attver=876492634592);
-ALTER TABLE ONLY public.flagged_http_referers ALTER COLUMN reason SET (pg_attver=876492634592);
-ALTER TABLE ONLY public.flagged_http_referers ALTER COLUMN deleted SET (pg_attver=876492634592);
-ALTER TABLE ONLY public.flagged_http_referers ALTER COLUMN deleted_at SET (pg_attver=876492634592);
-ALTER TABLE ONLY public.flagged_http_referers ALTER COLUMN created_at SET (pg_attver=876492634592);
-ALTER TABLE ONLY public.flagged_http_referers ALTER COLUMN updated_at SET (pg_attver=876492634592);
+ALTER TABLE ONLY public.flagged_http_referers ALTER COLUMN flagged_http_referer_id SET (pg_attver=929827431856);
+ALTER TABLE ONLY public.flagged_http_referers ALTER COLUMN http_referer SET (pg_attver=929827431856);
+ALTER TABLE ONLY public.flagged_http_referers ALTER COLUMN reason SET (pg_attver=929827431856);
+ALTER TABLE ONLY public.flagged_http_referers ALTER COLUMN deleted SET (pg_attver=929827431856);
+ALTER TABLE ONLY public.flagged_http_referers ALTER COLUMN deleted_at SET (pg_attver=929827431856);
+ALTER TABLE ONLY public.flagged_http_referers ALTER COLUMN created_at SET (pg_attver=929827431856);
+ALTER TABLE ONLY public.flagged_http_referers ALTER COLUMN updated_at SET (pg_attver=929827431856);
 
 
 --
@@ -375,14 +384,14 @@ CREATE TABLE public.flagged_http_user_agents (
     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     url text
 );
-ALTER TABLE ONLY public.flagged_http_user_agents ALTER COLUMN flagged_http_user_agent_id SET (pg_attver=876492658592);
-ALTER TABLE ONLY public.flagged_http_user_agents ALTER COLUMN http_user_agent SET (pg_attver=876492658592);
-ALTER TABLE ONLY public.flagged_http_user_agents ALTER COLUMN reason SET (pg_attver=876492658592);
-ALTER TABLE ONLY public.flagged_http_user_agents ALTER COLUMN deleted SET (pg_attver=876492658592);
-ALTER TABLE ONLY public.flagged_http_user_agents ALTER COLUMN deleted_at SET (pg_attver=876492658592);
-ALTER TABLE ONLY public.flagged_http_user_agents ALTER COLUMN created_at SET (pg_attver=876492658592);
-ALTER TABLE ONLY public.flagged_http_user_agents ALTER COLUMN updated_at SET (pg_attver=876492658592);
-ALTER TABLE ONLY public.flagged_http_user_agents ALTER COLUMN url SET (pg_attver=876492658592);
+ALTER TABLE ONLY public.flagged_http_user_agents ALTER COLUMN flagged_http_user_agent_id SET (pg_attver=929827459832);
+ALTER TABLE ONLY public.flagged_http_user_agents ALTER COLUMN http_user_agent SET (pg_attver=929827459832);
+ALTER TABLE ONLY public.flagged_http_user_agents ALTER COLUMN reason SET (pg_attver=929827459832);
+ALTER TABLE ONLY public.flagged_http_user_agents ALTER COLUMN deleted SET (pg_attver=929827459832);
+ALTER TABLE ONLY public.flagged_http_user_agents ALTER COLUMN deleted_at SET (pg_attver=929827459832);
+ALTER TABLE ONLY public.flagged_http_user_agents ALTER COLUMN created_at SET (pg_attver=929827459832);
+ALTER TABLE ONLY public.flagged_http_user_agents ALTER COLUMN updated_at SET (pg_attver=929827459832);
+ALTER TABLE ONLY public.flagged_http_user_agents ALTER COLUMN url SET (pg_attver=929827459832);
 
 
 --
@@ -412,13 +421,13 @@ CREATE TABLE public.flagged_ips (
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
-ALTER TABLE ONLY public.flagged_ips ALTER COLUMN flagged_ip_id SET (pg_attver=876492682840);
-ALTER TABLE ONLY public.flagged_ips ALTER COLUMN ip SET (pg_attver=876492682840);
-ALTER TABLE ONLY public.flagged_ips ALTER COLUMN reason SET (pg_attver=876492682840);
-ALTER TABLE ONLY public.flagged_ips ALTER COLUMN deleted SET (pg_attver=876492682840);
-ALTER TABLE ONLY public.flagged_ips ALTER COLUMN deleted_at SET (pg_attver=876492682840);
-ALTER TABLE ONLY public.flagged_ips ALTER COLUMN created_at SET (pg_attver=876492682840);
-ALTER TABLE ONLY public.flagged_ips ALTER COLUMN updated_at SET (pg_attver=876492682840);
+ALTER TABLE ONLY public.flagged_ips ALTER COLUMN flagged_ip_id SET (pg_attver=929827486984);
+ALTER TABLE ONLY public.flagged_ips ALTER COLUMN ip SET (pg_attver=929827486984);
+ALTER TABLE ONLY public.flagged_ips ALTER COLUMN reason SET (pg_attver=929827486984);
+ALTER TABLE ONLY public.flagged_ips ALTER COLUMN deleted SET (pg_attver=929827486984);
+ALTER TABLE ONLY public.flagged_ips ALTER COLUMN deleted_at SET (pg_attver=929827486984);
+ALTER TABLE ONLY public.flagged_ips ALTER COLUMN created_at SET (pg_attver=929827486984);
+ALTER TABLE ONLY public.flagged_ips ALTER COLUMN updated_at SET (pg_attver=929827486984);
 
 
 --
@@ -448,13 +457,13 @@ CREATE TABLE public.invalid_email_domains (
     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     v2_attrs jsonb
 );
-ALTER TABLE ONLY public.invalid_email_domains ALTER COLUMN invalid_email_domain_id SET (pg_attver=876492710552);
-ALTER TABLE ONLY public.invalid_email_domains ALTER COLUMN handle SET (pg_attver=876492710552);
-ALTER TABLE ONLY public.invalid_email_domains ALTER COLUMN created_at SET (pg_attver=876492710552);
-ALTER TABLE ONLY public.invalid_email_domains ALTER COLUMN deleted SET (pg_attver=876492710552);
-ALTER TABLE ONLY public.invalid_email_domains ALTER COLUMN deleted_at SET (pg_attver=876492710552);
-ALTER TABLE ONLY public.invalid_email_domains ALTER COLUMN updated_at SET (pg_attver=876492710552);
-ALTER TABLE ONLY public.invalid_email_domains ALTER COLUMN v2_attrs SET (pg_attver=876492710552);
+ALTER TABLE ONLY public.invalid_email_domains ALTER COLUMN invalid_email_domain_id SET (pg_attver=929827510696);
+ALTER TABLE ONLY public.invalid_email_domains ALTER COLUMN handle SET (pg_attver=929827510696);
+ALTER TABLE ONLY public.invalid_email_domains ALTER COLUMN created_at SET (pg_attver=929827510696);
+ALTER TABLE ONLY public.invalid_email_domains ALTER COLUMN deleted SET (pg_attver=929827510696);
+ALTER TABLE ONLY public.invalid_email_domains ALTER COLUMN deleted_at SET (pg_attver=929827510696);
+ALTER TABLE ONLY public.invalid_email_domains ALTER COLUMN updated_at SET (pg_attver=929827510696);
+ALTER TABLE ONLY public.invalid_email_domains ALTER COLUMN v2_attrs SET (pg_attver=929827510696);
 
 
 --
@@ -485,14 +494,14 @@ CREATE TABLE public.notes (
     deleted boolean DEFAULT false NOT NULL,
     deleted_at timestamp with time zone
 );
-ALTER TABLE ONLY public.notes ALTER COLUMN note_id SET (pg_attver=876492735792);
-ALTER TABLE ONLY public.notes ALTER COLUMN handle SET (pg_attver=876492735792);
-ALTER TABLE ONLY public.notes ALTER COLUMN role SET (pg_attver=876492735792);
-ALTER TABLE ONLY public.notes ALTER COLUMN description SET (pg_attver=876492735792);
-ALTER TABLE ONLY public.notes ALTER COLUMN created_at SET (pg_attver=876492735792);
-ALTER TABLE ONLY public.notes ALTER COLUMN updated_at SET (pg_attver=876492735792);
-ALTER TABLE ONLY public.notes ALTER COLUMN deleted SET (pg_attver=876492735792);
-ALTER TABLE ONLY public.notes ALTER COLUMN deleted_at SET (pg_attver=876492735792);
+ALTER TABLE ONLY public.notes ALTER COLUMN note_id SET (pg_attver=929827535928);
+ALTER TABLE ONLY public.notes ALTER COLUMN handle SET (pg_attver=929827535928);
+ALTER TABLE ONLY public.notes ALTER COLUMN role SET (pg_attver=929827535928);
+ALTER TABLE ONLY public.notes ALTER COLUMN description SET (pg_attver=929827535928);
+ALTER TABLE ONLY public.notes ALTER COLUMN created_at SET (pg_attver=929827535928);
+ALTER TABLE ONLY public.notes ALTER COLUMN updated_at SET (pg_attver=929827535928);
+ALTER TABLE ONLY public.notes ALTER COLUMN deleted SET (pg_attver=929827535928);
+ALTER TABLE ONLY public.notes ALTER COLUMN deleted_at SET (pg_attver=929827535928);
 
 
 --
@@ -521,12 +530,12 @@ CREATE TABLE public.pick_locations (
     deleted boolean DEFAULT false NOT NULL,
     deleted_at timestamp with time zone
 );
-ALTER TABLE ONLY public.pick_locations ALTER COLUMN pick_location_id SET (pg_attver=876492761600);
-ALTER TABLE ONLY public.pick_locations ALTER COLUMN handle SET (pg_attver=876492761600);
-ALTER TABLE ONLY public.pick_locations ALTER COLUMN created_at SET (pg_attver=876492761600);
-ALTER TABLE ONLY public.pick_locations ALTER COLUMN updated_at SET (pg_attver=876492761600);
-ALTER TABLE ONLY public.pick_locations ALTER COLUMN deleted SET (pg_attver=876492761600);
-ALTER TABLE ONLY public.pick_locations ALTER COLUMN deleted_at SET (pg_attver=876492761600);
+ALTER TABLE ONLY public.pick_locations ALTER COLUMN pick_location_id SET (pg_attver=929827561456);
+ALTER TABLE ONLY public.pick_locations ALTER COLUMN handle SET (pg_attver=929827561456);
+ALTER TABLE ONLY public.pick_locations ALTER COLUMN created_at SET (pg_attver=929827561456);
+ALTER TABLE ONLY public.pick_locations ALTER COLUMN updated_at SET (pg_attver=929827561456);
+ALTER TABLE ONLY public.pick_locations ALTER COLUMN deleted SET (pg_attver=929827561456);
+ALTER TABLE ONLY public.pick_locations ALTER COLUMN deleted_at SET (pg_attver=929827561456);
 
 
 --
@@ -556,13 +565,13 @@ CREATE TABLE public.pull_locations (
     deleted_at timestamp with time zone,
     pulled_by_cutter boolean DEFAULT false NOT NULL
 );
-ALTER TABLE ONLY public.pull_locations ALTER COLUMN pull_location_id SET (pg_attver=876492789160);
-ALTER TABLE ONLY public.pull_locations ALTER COLUMN handle SET (pg_attver=876492789160);
-ALTER TABLE ONLY public.pull_locations ALTER COLUMN created_at SET (pg_attver=876492789160);
-ALTER TABLE ONLY public.pull_locations ALTER COLUMN updated_at SET (pg_attver=876492789160);
-ALTER TABLE ONLY public.pull_locations ALTER COLUMN deleted SET (pg_attver=876492789160);
-ALTER TABLE ONLY public.pull_locations ALTER COLUMN deleted_at SET (pg_attver=876492789160);
-ALTER TABLE ONLY public.pull_locations ALTER COLUMN pulled_by_cutter SET (pg_attver=876492789160);
+ALTER TABLE ONLY public.pull_locations ALTER COLUMN pull_location_id SET (pg_attver=929827586960);
+ALTER TABLE ONLY public.pull_locations ALTER COLUMN handle SET (pg_attver=929827586960);
+ALTER TABLE ONLY public.pull_locations ALTER COLUMN created_at SET (pg_attver=929827586960);
+ALTER TABLE ONLY public.pull_locations ALTER COLUMN updated_at SET (pg_attver=929827586960);
+ALTER TABLE ONLY public.pull_locations ALTER COLUMN deleted SET (pg_attver=929827586960);
+ALTER TABLE ONLY public.pull_locations ALTER COLUMN deleted_at SET (pg_attver=929827586960);
+ALTER TABLE ONLY public.pull_locations ALTER COLUMN pulled_by_cutter SET (pg_attver=929827586960);
 
 
 --
@@ -592,13 +601,13 @@ CREATE TABLE public.task_categories (
     deleted boolean DEFAULT false NOT NULL,
     deleted_at timestamp with time zone
 );
-ALTER TABLE ONLY public.task_categories ALTER COLUMN task_category_id SET (pg_attver=876492814464);
-ALTER TABLE ONLY public.task_categories ALTER COLUMN handle SET (pg_attver=876492814464);
-ALTER TABLE ONLY public.task_categories ALTER COLUMN parent_id SET (pg_attver=876492814464);
-ALTER TABLE ONLY public.task_categories ALTER COLUMN created_at SET (pg_attver=876492814464);
-ALTER TABLE ONLY public.task_categories ALTER COLUMN updated_at SET (pg_attver=876492814464);
-ALTER TABLE ONLY public.task_categories ALTER COLUMN deleted SET (pg_attver=876492814464);
-ALTER TABLE ONLY public.task_categories ALTER COLUMN deleted_at SET (pg_attver=876492814464);
+ALTER TABLE ONLY public.task_categories ALTER COLUMN task_category_id SET (pg_attver=929827616704);
+ALTER TABLE ONLY public.task_categories ALTER COLUMN handle SET (pg_attver=929827616704);
+ALTER TABLE ONLY public.task_categories ALTER COLUMN parent_id SET (pg_attver=929827616704);
+ALTER TABLE ONLY public.task_categories ALTER COLUMN created_at SET (pg_attver=929827616704);
+ALTER TABLE ONLY public.task_categories ALTER COLUMN updated_at SET (pg_attver=929827616704);
+ALTER TABLE ONLY public.task_categories ALTER COLUMN deleted SET (pg_attver=929827616704);
+ALTER TABLE ONLY public.task_categories ALTER COLUMN deleted_at SET (pg_attver=929827616704);
 
 
 --
@@ -629,14 +638,14 @@ CREATE TABLE public.task_comments (
     deleted_at timestamp with time zone,
     employee_id bigint NOT NULL
 );
-ALTER TABLE ONLY public.task_comments ALTER COLUMN task_comment_id SET (pg_attver=876492838224);
-ALTER TABLE ONLY public.task_comments ALTER COLUMN task_id SET (pg_attver=876492838224);
-ALTER TABLE ONLY public.task_comments ALTER COLUMN comment SET (pg_attver=876492838224);
-ALTER TABLE ONLY public.task_comments ALTER COLUMN created_at SET (pg_attver=876492838224);
-ALTER TABLE ONLY public.task_comments ALTER COLUMN updated_at SET (pg_attver=876492838224);
-ALTER TABLE ONLY public.task_comments ALTER COLUMN deleted SET (pg_attver=876492838224);
-ALTER TABLE ONLY public.task_comments ALTER COLUMN deleted_at SET (pg_attver=876492838224);
-ALTER TABLE ONLY public.task_comments ALTER COLUMN employee_id SET (pg_attver=876492838224);
+ALTER TABLE ONLY public.task_comments ALTER COLUMN task_comment_id SET (pg_attver=929827641384);
+ALTER TABLE ONLY public.task_comments ALTER COLUMN task_id SET (pg_attver=929827641384);
+ALTER TABLE ONLY public.task_comments ALTER COLUMN comment SET (pg_attver=929827641384);
+ALTER TABLE ONLY public.task_comments ALTER COLUMN created_at SET (pg_attver=929827641384);
+ALTER TABLE ONLY public.task_comments ALTER COLUMN updated_at SET (pg_attver=929827641384);
+ALTER TABLE ONLY public.task_comments ALTER COLUMN deleted SET (pg_attver=929827641384);
+ALTER TABLE ONLY public.task_comments ALTER COLUMN deleted_at SET (pg_attver=929827641384);
+ALTER TABLE ONLY public.task_comments ALTER COLUMN employee_id SET (pg_attver=929827641384);
 
 
 --
@@ -675,22 +684,22 @@ CREATE TABLE public.task_schedules (
     deleted_at timestamp with time zone,
     effort public.task_effort NOT NULL
 );
-ALTER TABLE ONLY public.task_schedules ALTER COLUMN task_schedule_id SET (pg_attver=876492864720);
-ALTER TABLE ONLY public.task_schedules ALTER COLUMN task_category_id SET (pg_attver=876492864720);
-ALTER TABLE ONLY public.task_schedules ALTER COLUMN subject SET (pg_attver=876492864720);
-ALTER TABLE ONLY public.task_schedules ALTER COLUMN description SET (pg_attver=876492864720);
-ALTER TABLE ONLY public.task_schedules ALTER COLUMN priority SET (pg_attver=876492864720);
-ALTER TABLE ONLY public.task_schedules ALTER COLUMN assigned_employee_id SET (pg_attver=876492864720);
-ALTER TABLE ONLY public.task_schedules ALTER COLUMN assigned_employee_group SET (pg_attver=876492864720);
-ALTER TABLE ONLY public.task_schedules ALTER COLUMN frequency SET (pg_attver=876492864720);
-ALTER TABLE ONLY public.task_schedules ALTER COLUMN anchor_at SET (pg_attver=876492864720);
-ALTER TABLE ONLY public.task_schedules ALTER COLUMN next_run_at SET (pg_attver=876492864720);
-ALTER TABLE ONLY public.task_schedules ALTER COLUMN last_run_at SET (pg_attver=876492864720);
-ALTER TABLE ONLY public.task_schedules ALTER COLUMN created_at SET (pg_attver=876492864720);
-ALTER TABLE ONLY public.task_schedules ALTER COLUMN updated_at SET (pg_attver=876492864720);
-ALTER TABLE ONLY public.task_schedules ALTER COLUMN deleted SET (pg_attver=876492864720);
-ALTER TABLE ONLY public.task_schedules ALTER COLUMN deleted_at SET (pg_attver=876492864720);
-ALTER TABLE ONLY public.task_schedules ALTER COLUMN effort SET (pg_attver=876492864720);
+ALTER TABLE ONLY public.task_schedules ALTER COLUMN task_schedule_id SET (pg_attver=929827668368);
+ALTER TABLE ONLY public.task_schedules ALTER COLUMN task_category_id SET (pg_attver=929827668368);
+ALTER TABLE ONLY public.task_schedules ALTER COLUMN subject SET (pg_attver=929827668368);
+ALTER TABLE ONLY public.task_schedules ALTER COLUMN description SET (pg_attver=929827668368);
+ALTER TABLE ONLY public.task_schedules ALTER COLUMN priority SET (pg_attver=929827668368);
+ALTER TABLE ONLY public.task_schedules ALTER COLUMN assigned_employee_id SET (pg_attver=929827668368);
+ALTER TABLE ONLY public.task_schedules ALTER COLUMN assigned_employee_group SET (pg_attver=929827668368);
+ALTER TABLE ONLY public.task_schedules ALTER COLUMN frequency SET (pg_attver=929827668368);
+ALTER TABLE ONLY public.task_schedules ALTER COLUMN anchor_at SET (pg_attver=929827668368);
+ALTER TABLE ONLY public.task_schedules ALTER COLUMN next_run_at SET (pg_attver=929827668368);
+ALTER TABLE ONLY public.task_schedules ALTER COLUMN last_run_at SET (pg_attver=929827668368);
+ALTER TABLE ONLY public.task_schedules ALTER COLUMN created_at SET (pg_attver=929827668368);
+ALTER TABLE ONLY public.task_schedules ALTER COLUMN updated_at SET (pg_attver=929827668368);
+ALTER TABLE ONLY public.task_schedules ALTER COLUMN deleted SET (pg_attver=929827668368);
+ALTER TABLE ONLY public.task_schedules ALTER COLUMN deleted_at SET (pg_attver=929827668368);
+ALTER TABLE ONLY public.task_schedules ALTER COLUMN effort SET (pg_attver=929827668368);
 
 
 --
@@ -729,22 +738,22 @@ CREATE TABLE public.tasks (
     site_id bigint,
     release_nbr text
 );
-ALTER TABLE ONLY public.tasks ALTER COLUMN task_id SET (pg_attver=876492899840);
-ALTER TABLE ONLY public.tasks ALTER COLUMN task_category_id SET (pg_attver=876492899840);
-ALTER TABLE ONLY public.tasks ALTER COLUMN subject SET (pg_attver=876492899840);
-ALTER TABLE ONLY public.tasks ALTER COLUMN description SET (pg_attver=876492899840);
-ALTER TABLE ONLY public.tasks ALTER COLUMN status SET (pg_attver=876492899840);
-ALTER TABLE ONLY public.tasks ALTER COLUMN created_at SET (pg_attver=876492899840);
-ALTER TABLE ONLY public.tasks ALTER COLUMN updated_at SET (pg_attver=876492899840);
-ALTER TABLE ONLY public.tasks ALTER COLUMN deleted SET (pg_attver=876492899840);
-ALTER TABLE ONLY public.tasks ALTER COLUMN deleted_at SET (pg_attver=876492899840);
-ALTER TABLE ONLY public.tasks ALTER COLUMN assigned_employee_id SET (pg_attver=876492899840);
-ALTER TABLE ONLY public.tasks ALTER COLUMN assigned_employee_group SET (pg_attver=876492899840);
-ALTER TABLE ONLY public.tasks ALTER COLUMN priority SET (pg_attver=876492899840);
-ALTER TABLE ONLY public.tasks ALTER COLUMN task_schedule_id SET (pg_attver=876492899840);
-ALTER TABLE ONLY public.tasks ALTER COLUMN effort SET (pg_attver=876492899840);
-ALTER TABLE ONLY public.tasks ALTER COLUMN site_id SET (pg_attver=876492899840);
-ALTER TABLE ONLY public.tasks ALTER COLUMN release_nbr SET (pg_attver=876492899840);
+ALTER TABLE ONLY public.tasks ALTER COLUMN task_id SET (pg_attver=929827705880);
+ALTER TABLE ONLY public.tasks ALTER COLUMN task_category_id SET (pg_attver=929827705880);
+ALTER TABLE ONLY public.tasks ALTER COLUMN subject SET (pg_attver=929827705880);
+ALTER TABLE ONLY public.tasks ALTER COLUMN description SET (pg_attver=929827705880);
+ALTER TABLE ONLY public.tasks ALTER COLUMN status SET (pg_attver=929827705880);
+ALTER TABLE ONLY public.tasks ALTER COLUMN created_at SET (pg_attver=929827705880);
+ALTER TABLE ONLY public.tasks ALTER COLUMN updated_at SET (pg_attver=929827705880);
+ALTER TABLE ONLY public.tasks ALTER COLUMN deleted SET (pg_attver=929827705880);
+ALTER TABLE ONLY public.tasks ALTER COLUMN deleted_at SET (pg_attver=929827705880);
+ALTER TABLE ONLY public.tasks ALTER COLUMN assigned_employee_id SET (pg_attver=929827705880);
+ALTER TABLE ONLY public.tasks ALTER COLUMN assigned_employee_group SET (pg_attver=929827705880);
+ALTER TABLE ONLY public.tasks ALTER COLUMN priority SET (pg_attver=929827705880);
+ALTER TABLE ONLY public.tasks ALTER COLUMN task_schedule_id SET (pg_attver=929827705880);
+ALTER TABLE ONLY public.tasks ALTER COLUMN effort SET (pg_attver=929827705880);
+ALTER TABLE ONLY public.tasks ALTER COLUMN site_id SET (pg_attver=929827705880);
+ALTER TABLE ONLY public.tasks ALTER COLUMN release_nbr SET (pg_attver=929827705880);
 
 
 --
@@ -1116,5 +1125,5 @@ ALTER TABLE ONLY public.tasks
 -- PostgreSQL database dump complete
 --
 
-\unrestrict ZUZKi1ei35dmtg88Vg3O1cOa5L2mkOMXxPnVXk9JWpL3cJdSWNACVTOHHByoRsj
+\unrestrict XxwcErcCxgY1d5odlWhlxYh0aMt0F7FaE9WyCin2iAbYf6hchYjLjHEVRjxNk9b
 
