@@ -1,0 +1,69 @@
+<%# one product at a time, its image on the left and its details on the right; the arrows move between them. the slides not
+    showing are inert (out of reach of the keyboard and screen readers) and invisible, but keep their place, so every slide
+    is the same size %>
+<section class='featured-carousel' aria-roledescription='carousel' aria-label='<%= @placement.heading || "Featured #{@noun.pluralize}" %>' data-featured-carousel>
+  <% @featured.each_with_index do |(item, product), index| %>
+    <%
+      name = name_for(item, product)
+      description = description_for(item, product)
+      details = details_for(product)
+      image = product.main_image
+    %>
+    <article class='featured-carousel__slide' aria-roledescription='slide' aria-label='<%= index + 1 %> of <%= @featured.size %>'<%= ' inert' unless index.zero? %>>
+      <div class='featured-carousel__media'>
+        <%= link_to product_path(product), tabindex: -1, 'aria-hidden': true do %>
+          <%= render ImageComponent.new(image:, widths: [640, 960, 1280], sizes: '(max-width: 768px) 100vw, (max-width: 1660px) 54vw, 862px',
+                                        alt: image&.alt_text.presence || product.handle, loading: index.zero? ? 'eager' : 'lazy',
+                                        empty: tag.div('No image', class: 'product-card__no-image')) %>
+        <% end %>
+        <%# the arrows, on each slide's image: they wrap around, from the first slide to the last and back %>
+        <% if @featured.size > 1 %>
+          <button type='button' class='featured-carousel__arrow featured-carousel__arrow--prev' aria-label='Previous <%= @noun %>' data-featured-step='-1'>
+            <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+              <path d='M12 5l-5 5 5 5' />
+            </svg>
+          </button>
+          <button type='button' class='featured-carousel__arrow featured-carousel__arrow--next' aria-label='Next <%= @noun %>' data-featured-step='1'>
+            <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+              <path d='M8 5l5 5-5 5' />
+            </svg>
+          </button>
+        <% end %>
+      </div>
+      <div class='featured-carousel__body'>
+        <% if @placement.heading %>
+          <p class='featured-carousel__heading'><%= @placement.heading %></p>
+        <% end %>
+        <div class='featured-carousel__details'>
+          <h2 class='featured-carousel__name'><%= link_to name, product_path(product) %></h2>
+          <% if description.present? %>
+            <p class='featured-carousel__description'><%= description %></p>
+          <% end %>
+          <% if details %>
+            <p class='featured-carousel__size'><%= details %></p>
+          <% end %>
+        </div>
+        <%= link_to "View #{@noun.titleize}", product_path(product), class: 'featured-carousel__view', 'aria-label': "View #{@noun.titleize}: #{name}" %>
+      </div>
+    </article>
+  <% end %>
+
+  <% if @featured.size > 1 %>
+    <script>
+      // the arrows show the previous / next slide, wrapping around at either end, and hide (make inert) the rest. the
+      // arrow clicked is hidden with its slide, so focus moves to the same one on the slide shown
+      document.querySelectorAll('[data-featured-carousel]').forEach((carousel) => {
+        const slides = [...carousel.querySelectorAll('.featured-carousel__slide')];
+        let current = 0;
+        carousel.addEventListener('click', (event) => {
+          const arrow = event.target.closest('[data-featured-step]');
+          if (!arrow) return;
+          const step = arrow.dataset.featuredStep;
+          current = (current + Number(step) + slides.length) % slides.length;
+          slides.forEach((slide, i) => { slide.inert = i !== current; });
+          slides[current].querySelector(`[data-featured-step='${step}']`).focus();
+        });
+      });
+    </script>
+  <% end %>
+</section>

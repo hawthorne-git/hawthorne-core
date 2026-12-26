@@ -1,0 +1,26 @@
+<div class='listing-page'>
+  <%# the heading and the content on a band across the page; outside the listing, so filters don't reload them %>
+  <div class='listing-page__hero'>
+    <div class='listing-page__hero-inner'>
+      <h1 class='listing-page__heading'><%= @heading %></h1>
+      <%= content %>
+    </div>
+  </div>
+
+  <%# data-product-listing: filters update just this, without reloading the page (see ProductFiltersComponent) %>
+  <div class='product-list' data-product-listing>
+    <%= render ProductFiltersComponent.new(filter: @filter, url: @url, search: true, search_placeholder: @search_placeholder,
+                                           noun: @noun, short_labels: true, selected_row: true, **@filters) %>
+    <%# say there are no matches, and offer a way back %>
+    <% if no_matches? %>
+      <p class='product-list__empty'>
+        No <%= nouns %> match <%= @filter.searched? ? 'your search and filters' : 'these filters' %>. Try removing a filter, or
+        <%= link_to "see all #{@heading.downcase}", @url %>.
+      </p>
+    <% else %>
+      <%= render ProductListComponent.new(products: @products, logged_in: @logged_in, more_path: @more_path,
+                                          total: @filter.products.size, noun: nouns, more_text: "Show more #{nouns}",
+                                          details: @details, photos: true, heart: true, cart_button: true) %>
+    <% end %>
+  </div>
+</div>
