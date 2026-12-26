@@ -27,7 +27,7 @@ class ProductFiltersComponent < ViewComponent::Base
   # search_placeholder: the search box's whole placeholder, in place of the one search_example goes in (ex: 'Try “lap
   #   quilt kit in stock under $100”')
   # noun: what the item count calls the products (ex: 'kit' for "99 kits")
-  # short_labels: whether the price range dropdown is just Price, and sort by names the selected sort (ex: "Sort: Name")
+  # short_labels: whether the price range dropdown is just Price
   # selected_row: whether the selected filters show in a row below the bar (Showing: In Stock ×, Lap & Throw ×, Clear
   #   all), each removed by its x; Clear all moves there from the bar
   def initialize(filter:, url:, search: false, search_example: 'a lap quilt kit in stock', price_chip: true,
@@ -92,11 +92,8 @@ class ProductFiltersComponent < ViewComponent::Base
     @filter.keyword_groups.map { |word, related| ["“#{word}”", ("Also matches: #{related.join(', ')}" if related.any?)] }
   end
 
-  # the sort by button's label: with short labels, the selected sort (ex: "Sort: Price: Low to High")
-  def sort_label = @short_labels ? "Sort: #{@filter.sorts[@filter.sort]}" : 'Sort By'
-
   # the selected filters, each with this listing's url without it, for the row of selected filters (see selected_row):
-  # [label, path]. the thread lines and packages aren't in it (no listing with the row has them)
+  # [label, path]
   def selected_filters
     selected = []
     @filter.selected_types.each { |type| selected << [@filter.type_label(type), listing_path(type: @filter.selected_types - [type])] }
@@ -119,6 +116,14 @@ class ProductFiltersComponent < ViewComponent::Base
         next unless @filter.selected_supplier_tokens.include?(supplier.token)
         selected << [supplier.handle, listing_path(supplier: @filter.selected_supplier_tokens - [supplier.token])]
       end
+    end
+    @filter.thread_line_groups.flat_map(&:last).each do |line|
+      next unless @filter.selected_thread_line_ids.include?(line.id.to_s)
+      selected << [line.handle, listing_path(line: @filter.selected_thread_line_ids - [line.id.to_s])]
+    end
+    @filter.package_groups.flat_map(&:last).each do |package|
+      next unless @filter.selected_package_ids.include?(package.id.to_s)
+      selected << [package.handle, listing_path(package: @filter.selected_package_ids - [package.id.to_s])]
     end
     selected << ['On Sale', listing_path(sale: nil)] if @filter.on_sale?
     @filter.selected_price_ranges.each do |range|

@@ -32,9 +32,9 @@
         <%# few or no products matched every word, so ones matching some of them are shown too, best matches first %>
         <span class='product-search__partial'>
           <% if @filter.every_keyword_count.zero? %>
-            No kits match all of these words, so here are the closest matches.
+            No <%= @noun.pluralize %> match all of these words, so here are the closest matches.
           <% else %>
-            Only <%= pluralize(@filter.every_keyword_count, 'kit') %> <%= @filter.every_keyword_count == 1 ? 'matches' : 'match' %> all of these words, so close matches are included too.
+            Only <%= pluralize(@filter.every_keyword_count, @noun) %> <%= @filter.every_keyword_count == 1 ? 'matches' : 'match' %> all of these words, so close matches are included too.
           <% end %>
         </span>
       <% end %>
@@ -334,7 +334,7 @@
     <span class='product-filters__total'><%= pluralize(number_with_delimiter(@filter.products.size), @noun) %></span>
     <details class='product-filters__dropdown'>
       <summary class='product-filters__chip<%= ' product-filters__chip--active' unless @filter.default_sort? %>'>
-        <%= sort_label %>
+        Sort By
         <svg class='product-filters__chevron' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
           <path d='M5 8l5 5 5-5' />
         </svg>
