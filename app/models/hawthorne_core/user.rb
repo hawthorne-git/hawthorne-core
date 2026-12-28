@@ -8,7 +8,6 @@ class HawthorneCore::User < ActiveRecordBaseApp
           HawthorneCore::User::Name,
           HawthorneCore::User::PaymentMethods,
           HawthorneCore::User::PaymentMethods::Stripe,
-          HawthorneCore::User::PhoneNumber,
           HawthorneCore::User::SignInOut
 
   # -----------------------------------------------------------------------------
@@ -26,11 +25,6 @@ class HawthorneCore::User < ActiveRecordBaseApp
 
   # for code ease, define the account group
   def self.account_group = Site.this_site_account_group
-
-  # -----------------------------------------------------------------------------
-
-  # determine if the user has a phone number
-  def phone_number? = phone_number.present?
 
   # -----------------------------------------------------------------------------
 

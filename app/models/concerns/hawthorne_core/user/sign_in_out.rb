@@ -5,25 +5,6 @@ module HawthorneCore::User::SignInOut
 
     # -----------------------------------------------------------------------------
 
-    # define the allowed sign-in code delivery methods
-    def self.sign_in_code_delivery_methods = [HawthorneCore::User::CODE_VIA_EMAIL, HawthorneCore::User::CODE_VIA_PHONE]
-
-    # define the labels for each sign-in code delivery methods
-    def sign_in_code_delivery_labels = { HawthorneCore::User::CODE_VIA_EMAIL => 'Email', HawthorneCore::User::CODE_VIA_PHONE => 'Text Message' }
-
-    # -----------------------------------------------------------------------------
-
-    # find the sign in code default delivery label
-    def sign_in_code_default_delivery_pretty_print = sign_in_code_delivery_labels[sign_in_code_default_delivery]
-
-    # updates a users sign-in code default delivery method
-    def update_sign_in_code_default_delivery(sign_in_code_default_delivery:)
-      update(sign_in_code_default_delivery:)
-      HawthorneCore::UserAction::Log.update_profile(note: { old_sign_in_code_default_delivery: sign_in_code_default_delivery_before_last_save, sign_in_code_default_delivery: })
-    end
-
-    # -----------------------------------------------------------------------------
-
     # clear the users sign-in attributes
     def clear_sign_in_attrs = user_site.clear_sign_in_attrs
 
@@ -63,12 +44,8 @@ module HawthorneCore::User::SignInOut
 
     # -----------------------------------------------------------------------------
 
-    # sign-out the user
-    # as the user is forcing a sign-out - remove ability to keep signed in via cookie
-    def self.sign_out(user_id:)
-      HawthorneCore::UserSite.sign_out(user_id:)
-      HawthorneCore::UserAction::Log.sign_out(user_id:)
-    end
+    # log that the user signed-out ... of only the browser they signed-out from (see SessionController#sign_out)
+    def self.sign_out(user_id:) = HawthorneCore::UserAction::Log.sign_out(user_id:)
 
     # -----------------------------------------------------------------------------
 

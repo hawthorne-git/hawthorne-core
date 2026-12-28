@@ -7,7 +7,7 @@ class HawthorneCore::Email::SendSignInCodeJob < HawthorneCore::ApplicationJob
 
   # ----------------------------------------------------------------
 
-  def perform(user_id:, keep_signed_in: false)
+  def perform(user_id:)
 
     # find the user by their id
     user = HawthorneCore::User.active.find_by(user_id:)
@@ -27,12 +27,10 @@ class HawthorneCore::Email::SendSignInCodeJob < HawthorneCore::ApplicationJob
     # the code was not recently sent, send the email
     HawthorneCore::Services::MailerSendSvc.send_sign_in_code(
       user_id:,
-      user_token: user.token,
       email: user.email,
       first_name: user.first_name,
       code: user_site.sign_in_code,
-      code_formatted: user_site.sign_in_code_formatted,
-      keep_signed_in:
+      code_formatted: user_site.sign_in_code_formatted
     )
 
   end

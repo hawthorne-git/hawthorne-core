@@ -1,8 +1,8 @@
 <%
-  message = 'Your code has expired, so we’ve sent you a new one' if local_assigns[:code_expired]
-  message = 'There have been too many unsuccessful attempts, so we’ve sent you a new code' if local_assigns[:code_max_failed_attempts_reached]
-  message = 'That code doesn’t match, please check for a typo and try again' if local_assigns[:code_not_match]
-  message = 'We couldn’t verify that code, so we sent you a new one' if local_assigns[:code_not_set]
+  message = 'That code expired. We emailed you a new one.' if local_assigns[:code_expired]
+  message = 'Too many tries. We emailed you a new code.' if local_assigns[:code_max_failed_attempts_reached]
+  message = 'That code didn’t work. Please try again.' if local_assigns[:code_not_match]
+  message = 'That code didn’t work. We emailed you a new one.' if local_assigns[:code_not_set]
 %>
 
 <%= render HawthorneCore::Form::ErrorMessageComponent.new(message:) %>

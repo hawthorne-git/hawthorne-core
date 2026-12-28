@@ -40,14 +40,6 @@ module HawthorneCore::UserAction::Log
 
   def self.new_email_attrs_set(**attrs) = success_admin(**attrs, action: action(:email_update_attrs_set))
 
-  # ----------------------------------------------------------------------------- Code Attrs - Update Phone Number
-
-  def self.new_phone_number_attrs_cleared(**attrs) = success_admin(**attrs, action: action(:phone_number_update_attrs_cleared))
-
-  def self.new_phone_number_attrs_refreshed(**attrs) = success_admin(**attrs, action: action(:phone_number_update_attrs_refreshed))
-
-  def self.new_phone_number_attrs_set(**attrs) = success_admin(**attrs, action: action(:phone_number_update_attrs_set))
-
   # ----------------------------------------------------------------------------- Email
 
   def self.email_sent(**attrs) = success_admin(**attrs, action: action(:email_sent))

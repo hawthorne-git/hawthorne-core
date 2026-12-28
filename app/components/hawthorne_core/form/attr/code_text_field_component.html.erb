@@ -1,9 +1,187 @@
-<%= render(HawthorneCore::Form::TextFieldComponent.new(
-  form: @form,
-  attribute: :code,
-  label: 'Code',
-  autocomplete: 'one-time-code',
-  required: true,
-  autofocus: true,
-  data: { behavior: 'auto-submit-6-digit' }
-)) %>
+<%# the code is typed into one text field, so pasting it and a phone's autofill work as usual. the script below lays
+    the field, see-through, over a square per digit that shows it; without the script, it's a plain text field %>
+<div class='code-field' data-code-field>
+  <%= @form.label :code, "#{DIGITS}-digit code", class: 'code-field__label' %>
+  <%= @form.text_field :code,
+                       required: true,
+                       autofocus: true,
+                       autocomplete: 'one-time-code',
+                       inputmode: 'numeric',
+                       pattern: '[0-9]{3}-?[0-9]{3}',
+                       title: "Enter the #{DIGITS}-digit code",
+                       data: { behavior: 'auto-submit-6-digit', **PASSWORD_MANAGERS_IGNORE },
+                       class: 'code-field__input' %>
+  <div class='code-field__squares' aria-hidden='true'>
+    <% DIGITS.times do %>
+      <span class='code-field__square' data-code-square></span>
+    <% end %>
+  </div>
+</div>
+
+<style>
+  .code-field {
+    position: relative;
+    margin-bottom: 1rem;
+  }
+
+  .code-field__label {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: #6b7280;
+    font-size: 0.875rem;
+  }
+
+  .code-field__input {
+    width: 100%;
+    height: 3.75rem;
+    padding: 0 1rem;
+    border: 1px solid #d1d5db;
+    border-radius: var(--radius-button, 0.75rem);
+    font-size: 1.5rem;
+  }
+
+  .code-field__squares {
+    display: none;
+  }
+
+  /* with the script: the label is for screen readers only, and the field is see-through, over the squares */
+  .code-field--ready .code-field__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .code-field--ready .code-field__input {
+    position: absolute;
+    inset: 0;
+    border: none;
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    outline: none;
+  }
+
+  .code-field--ready .code-field__input::selection {
+    background: transparent;
+  }
+
+  /* a browser's own colors for a filled in field, held off for good */
+  .code-field--ready .code-field__input:-webkit-autofill {
+    -webkit-text-fill-color: transparent;
+    transition: background-color 100000s;
+  }
+
+  .code-field--ready .code-field__squares {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .code-field__square {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    height: 3.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: var(--radius-button, 0.75rem);
+    background-color: #ffffff;
+    color: #1f2a37;
+    font-size: 1.625rem;
+    font-weight: 600;
+  }
+
+  /* the code is emailed in two halves (ex: 482-193), so a dash is shown between them; it isn't typed */
+  .code-field__square:nth-child(4) {
+    position: relative;
+    margin-left: 1.25rem;
+  }
+
+  .code-field__square:nth-child(4)::before {
+    position: absolute;
+    top: calc(50% - 1px);
+    left: calc(-1.25rem - 1px);
+    width: 0.75rem;
+    height: 2px;
+    background-color: #9ca3af;
+    content: '';
+  }
+
+  .code-field--invalid .code-field__square {
+    border-color: #dc2626;
+  }
+
+  /* the square the next digit goes in, with a cursor while it's empty */
+  .code-field .code-field__square--current {
+    border-color: var(--color-brand, #1f2a37);
+    box-shadow: 0 0 0 1px var(--color-brand, #1f2a37);
+  }
+
+  .code-field__square--current:empty::after {
+    width: 1px;
+    height: 1.75rem;
+    background-color: #1f2a37;
+    content: '';
+    animation: code-field-cursor 1s steps(1) infinite;
+  }
+
+  @keyframes code-field-cursor {
+    50% {
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    // shows the field's digits in its squares, and which one is next
+    const show = (codeField) => {
+      const input = codeField.querySelector('input');
+      const focused = document.activeElement === input;
+      const squares = [...codeField.querySelectorAll('[data-code-square]')];
+      const next = Math.min(input.value.length, squares.length - 1);
+      squares.forEach((square, i) => {
+        square.textContent = input.value[i] || '';
+        square.classList.toggle('code-field__square--current', focused && i === next);
+      });
+    };
+
+    document.querySelectorAll('[data-code-field]:not(.code-field--ready)').forEach((codeField) => {
+      const input = codeField.querySelector('input');
+      const digits = codeField.querySelectorAll('[data-code-square]').length;
+      codeField.classList.add('code-field--ready');
+      // keeps just the code (ex: 482193 of a pasted 482-193), before the 6th digit submits it (see
+      // user/_verify_code_auto_submit_js, which listens on the document)
+      input.addEventListener('input', () => {
+        input.value = input.value.replace(/\D/g, '').slice(0, digits);
+        codeField.classList.remove('code-field--invalid');
+        input.removeAttribute('aria-invalid');
+        show(codeField);
+      });
+      // the cursor stays after the last digit, as the squares can't show it anywhere else
+      const cursorToEnd = () => input.setSelectionRange(input.value.length, input.value.length);
+      input.addEventListener('focus', () => { cursorToEnd(); show(codeField); });
+      input.addEventListener('click', cursorToEnd);
+      input.addEventListener('keyup', (event) => { if (/^(Arrow|Home|End)/.test(event.key)) cursorToEnd(); });
+      input.addEventListener('blur', () => show(codeField));
+      show(codeField);
+    });
+
+    // a code that failed (its error is streamed in) is cleared, to try again. registered once
+    if (window.codeFieldReady) return;
+    window.codeFieldReady = true;
+    document.addEventListener('turbo:before-stream-render', () => {
+      document.querySelectorAll('[data-code-field]').forEach((codeField) => {
+        const input = codeField.querySelector('input');
+        input.value = '';
+        input.setAttribute('aria-invalid', 'true');
+        codeField.classList.add('code-field--invalid');
+        input.focus();
+        show(codeField);
+      });
+    });
+  })();
+</script>

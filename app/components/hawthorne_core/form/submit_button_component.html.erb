@@ -1,3 +1,28 @@
 <div class="mt-6 mb-3">
-  <%= @form.submit @submit_button_text, class: "w-full py-3.5 px-4 bg-brand hover:bg-brand-dark text-white text-base font-semibold rounded-xl transition-colors duration-150 cursor-pointer" %>
+  <%= @form.submit @submit_button_text, data: { turbo_submits_with: @submitting_text }.compact, class: "disabled:opacity-60 disabled:cursor-wait w-full py-3.5 px-4 bg-brand hover:bg-brand-dark text-white text-base font-semibold rounded-xl transition-colors duration-150 cursor-pointer" %>
 </div>
+
+<% if @submitting_text %>
+  <script>
+    // turbo puts a button's text back once its form is submitted, before it shows the page the form leads to; so, when it
+    // leads to one, keep the submitting text until then. registered once
+    if (!window.submittingTextReady) {
+      window.submittingTextReady = true;
+      let kept = null;
+      document.addEventListener('turbo:submit-end', (event) => {
+        const button = event.detail.formSubmission.submitter;
+        if (!button?.dataset.turboSubmitsWith || !event.detail.fetchResponse?.redirected) return;
+        kept = { button, text: button.value };
+        button.value = button.dataset.turboSubmitsWith;
+        button.disabled = true;
+      });
+      // the page is about to be left: put the text back, so it's there when coming back to it
+      document.addEventListener('turbo:before-cache', () => {
+        if (!kept) return;
+        kept.button.value = kept.text;
+        kept.button.disabled = false;
+        kept = null;
+      });
+    }
+  </script>
+<% end %>

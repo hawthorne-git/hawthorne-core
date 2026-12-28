@@ -11,6 +11,11 @@ module HawthorneCore::UserSessionIssuer
     # determine if the users session has been verified
     def user_session_verified? = session[:user_session_verified]
 
+    # set the users session (as a cookie), which starts its expiration over
+    def set_user_session_cookie(token:)
+      cookies[:user_session_token] = { value: token, expires: HawthorneCore::UserSession::EXPIRES_IN.from_now, httponly: true, secure: Rails.env.production?, same_site: :lax }
+    end
+
     # ---------------------------------------------------------------------------
 
     # create the users session - if not a bot
@@ -24,7 +29,7 @@ module HawthorneCore::UserSessionIssuer
       user_session = HawthorneCore::UserSession.create_record(session[:user_id], request)
 
       # set the user session token (as a cookie), and mark the session as verified
-      cookies[:user_session_token] = { value: user_session.token, expires: 1.month.from_now, httponly: true, secure: Rails.env.production?, same_site: :lax }
+      set_user_session_cookie(token: user_session.token)
       session[:user_session_verified] = true
 
       # kick off a job to capture the users session location

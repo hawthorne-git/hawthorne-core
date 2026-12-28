@@ -1,33 +1,6 @@
-# Twilio service
+# Twilio service - nothing sends a text message yet (ex: an order shipped); add a method for each message, with its
+# message_type, that calls send_text_message
 class HawthorneCore::Services::TwilioTextSvc
-
-  # ----------------------------------------------------------------
-
-  PHONE_NUMBER_UPDATE_CODE = 'PHONE NUMBER UPDATE CODE'.freeze
-
-  SIGN_IN_CODE = 'SIGN-IN CODE'.freeze
-
-  # ----------------------------------------------------------------
-
-  # send a code, for updating a phone number
-  def self.send_phone_number_update_code(user_id:, phone_number:, code_formatted:)
-    send_text_message(
-      message_type: PHONE_NUMBER_UPDATE_CODE,
-      user_id:,
-      phone_number:,
-      message: code_message(code: code_formatted)
-    )
-  end
-
-  # send a code, for sign-in
-  def self.send_sign_in_code(user_id:, phone_number:, code_formatted:)
-    send_text_message(
-      message_type: SIGN_IN_CODE,
-      user_id:,
-      phone_number:,
-      message: sign_in_code_message(code: code_formatted)
-    )
-  end
 
   # ----------------------------------------------------------------
 
@@ -42,14 +15,6 @@ class HawthorneCore::Services::TwilioTextSvc
 
   # define the phone number to use when sending the text message
   def self.from_phone_number = HawthorneCore::AppConfig.twilio_us_phone_number
-
-  # ----------------------------------------------------------------
-
-  # define the sign-in code text message - given a code
-  def self.sign_in_code_message(code:) = "#{Site.this_site_name}\n\nYour sign-in code is #{code}"
-
-  # define the code text message - given a code
-  def self.code_message(code:) = "#{Site.this_site_name}\n\nYour code is #{code}."
 
   # ----------------------------------------------------------------
 

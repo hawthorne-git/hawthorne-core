@@ -13,10 +13,6 @@ module HawthorneCore::User::Code
 
     CODE_RECENTLY_SENT_IN_SECONDS = 20
 
-    CODE_VIA_EMAIL = 'EMAIL'.freeze
-
-    CODE_VIA_PHONE = 'PHONE'.freeze
-
     # -----------------------------------------------------------------------------
 
   end

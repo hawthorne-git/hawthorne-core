@@ -33,11 +33,11 @@ class HawthorneCore::User::SessionController < HawthorneCore::ApplicationControl
     user = HawthorneCore::User.find_or_create(email:)
     user.set_sign_in_attrs
 
-    # send the user their code via default delivery method, email or text
-    send_sign_in_code(user_id: user.id, keep_signed_in:, delivery_method: user.sign_in_code_default_delivery)
+    # email the user their code
+    HawthorneCore::Email::SendSignInCodeJob.perform_later(user_id: user.id)
 
     # redirect the user to verify their sign-in code
-    redirect_to verify_sign_in_code_path(token: user.token, delivery_method: user.sign_in_code_default_delivery, keep_signed_in:)
+    redirect_to verify_sign_in_code_path(token: user.token, keep_signed_in:)
 
   end
 
@@ -47,49 +47,43 @@ class HawthorneCore::User::SessionController < HawthorneCore::ApplicationControl
   def verify_code_show
 
     @token = token = params[:token]
-    @delivery_method = delivery_method = params[:delivery_method]
     @keep_signed_in = params[:keep_signed_in].to_i
 
-    # in the unexpected case where the user is not found or the code delivery method is an unexpected value, return back to the sign-in page
+    # in the unexpected case where the user is not found, return back to the sign-in page
     return redirect_to_sign_in_when_user_not_found(method: 'verify_sign_in_code', token:) unless HawthorneCore::User.token_exists?(token:)
-    return redirect_to_sign_in_when_delivery_method_unexpected(method: 'verify_sign_in_code', delivery_method:, token:) unless HawthorneCore::User::sign_in_code_delivery_methods.include?(delivery_method)
 
-    # find the users email and phone number
-    @email, @phone_number = HawthorneCore::User.active.where(token:).pick(:email, :phone_number)
+    # find the users email
+    @email = HawthorneCore::User.active.where(token:).pick(:email)
 
-    @html_title = 'Verify Sign-In Code'
+    # noted on the page when the code was just resent
+    @code_resent = flash[:code_resent]
+
+    @html_title = 'Check Your Email'
 
   end
 
   # -----------------------------------------------------------------------------
 
-  # resend the user their sign-in code via delivery method
+  # resend the user their sign-in code
   def resend_code
 
     token = params[:token]
-    delivery_method = params[:delivery_method]
     keep_signed_in = params[:keep_signed_in]
 
-    # in the unexpected case where the user is not found or the code delivery method is an unexpected value, return back to the sign-in page
+    # in the unexpected case where the user is not found, return back to the sign-in page
     return redirect_to_sign_in_when_user_not_found(method: 'verify_sign_in_code', token:) unless HawthorneCore::User.token_exists?(token:)
-    return redirect_to_sign_in_when_delivery_method_unexpected(method: 'verify_sign_in_code', delivery_method:, token:) unless HawthorneCore::User::sign_in_code_delivery_methods.include?(delivery_method)
 
     # find the user id by their token
     user_id = HawthorneCore::User.user_id_by_token(token:)
 
-    # send the user their code via prior delivery method, email or text
-    send_sign_in_code(user_id:, keep_signed_in:, delivery_method:)
+    # email the user their code
+    HawthorneCore::Email::SendSignInCodeJob.perform_later(user_id:)
 
-    # redirect the user to verify their code
-    redirect_to verify_sign_in_code_path(token:, delivery_method:, keep_signed_in:)
+    # redirect the user to verify their code, noting that it was resent
+    flash[:code_resent] = true
+    redirect_to verify_sign_in_code_path(token:, keep_signed_in:)
 
   end
-
-  # -----------------------------------------------------------------------------
-
-  # resend the user their sign-in code via email / text message
-  def resend_code_via_email = redirect_to resend_sign_in_code_path(token: params[:token], delivery_method: HawthorneCore::User::CODE_VIA_EMAIL, keep_signed_in: params[:keep_signed_in])
-  def resend_code_via_phone = redirect_to resend_sign_in_code_path(token: params[:token], delivery_method: HawthorneCore::User::CODE_VIA_PHONE, keep_signed_in: params[:keep_signed_in])
 
   # -----------------------------------------------------------------------------
 
@@ -98,13 +92,10 @@ class HawthorneCore::User::SessionController < HawthorneCore::ApplicationControl
 
     token = params[:token]
     code = params[:code]
-    from_magic_link = params[:from_magic_link]
-    delivery_method = from_magic_link.present? ? HawthorneCore::User::CODE_VIA_EMAIL : params[:delivery_method]
     keep_signed_in = params[:keep_signed_in].to_i
 
-    # in the unexpected case where the user is not found or the code delivery method is an unexpected value, return back to the sign-in page
+    # in the unexpected case where the user is not found, return back to the sign-in page
     return redirect_to_sign_in_when_user_not_found(method: 'verify_sign_in_code', token:) unless HawthorneCore::User.token_exists?(token:)
-    return redirect_to_sign_in_when_delivery_method_unexpected(method: 'verify_sign_in_code', delivery_method:, token:) unless HawthorneCore::User::sign_in_code_delivery_methods.include?(delivery_method)
 
     # find the user id by their token
     user_id = HawthorneCore::User.user_id_by_token(token:)
@@ -113,16 +104,17 @@ class HawthorneCore::User::SessionController < HawthorneCore::ApplicationControl
     user_site = HawthorneCore::UserSite.find_by(user_id:, site_id:)
 
     # verify that the code is active, and matches
-    return render_sign_in_code_inactive_error(user_site:, delivery_method:, keep_signed_in:, from_magic_link:) unless user_site.sign_in_code_active?
-    return render_sign_in_code_not_match_error(user_site:, code:, delivery_method:, keep_signed_in:, from_magic_link:) unless user_site.sign_in_code_match?(code:)
+    return render_sign_in_code_inactive_error(user_site:) unless user_site.sign_in_code_active?
+    return render_sign_in_code_not_match_error(user_site:, code:) unless user_site.sign_in_code_match?(code:)
 
     # the code is verified
 
     # sign-in the user
     HawthorneCore::User.sign_in(user_id:, user_session_token: cookies[:user_session_token], keep_signed_in:)
 
-    # set the user into the session
+    # set the user into the session, and start the expiration of their browsers session over
     session[:user_id] = user_id
+    set_user_session_cookie(token: cookies[:user_session_token]) if user_session?
 
     # redirect the user to view their account
     redirect_to account_path
@@ -134,27 +126,18 @@ class HawthorneCore::User::SessionController < HawthorneCore::ApplicationControl
   # sign-out the user
   def sign_out
 
-    # sign-out the user
-    HawthorneCore::User.sign_out(user_id:)
+    # log the sign-out
+    HawthorneCore::User.sign_out(user_id:) if user_id
 
-    # reset the session
+    # reset the session, and remove the browsers user session - which is attached to the user, and would sign them back in
+    # the browser is given a new one on its next request, and the users other browsers stay signed in
     reset_session
+    cookies.delete(:user_session_token)
 
     # redirect the user to the sites home page
     redirect_to('/')
 
   end
-
-  # -----------------------------------------------------------------------------
-
-  private
-
-  # send the user their sign-in code, via delivery method
-  def send_sign_in_code(user_id:, keep_signed_in:, delivery_method:)
-    HawthorneCore::Email::SendSignInCodeJob.perform_later(user_id:, keep_signed_in:) if delivery_method == HawthorneCore::User::CODE_VIA_EMAIL
-    HawthorneCore::Text::SendSignInCodeJob.perform_later(user_id:) if delivery_method == HawthorneCore::User::CODE_VIA_PHONE
-  end
-
 
   # -----------------------------------------------------------------------------
 

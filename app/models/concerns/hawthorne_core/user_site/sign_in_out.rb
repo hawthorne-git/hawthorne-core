@@ -25,13 +25,6 @@ module HawthorneCore::UserSite::SignInOut
 
     # ------------------------
 
-    # set the user as signed-out,
-    # disable the users ability to sign-in via cookie
-    def sign_out = update(keep_signed_in: false)
-    def self.sign_out(user_id:) = find_by(user_id:, site_id:).sign_out
-
-    # -----------------------------------------------------------------------------
-
     # format the code, ex: '123456' formatted is '123-456'
     def sign_in_code_formatted = "#{sign_in_code[0, 3]}-#{sign_in_code[3, 3]}"
 
@@ -77,11 +70,10 @@ module HawthorneCore::UserSite::SignInOut
       self
     end
 
-    # refresh the sign-in attributes, then send it via specified delivery method (email / phone)
-    def refresh_sign_in_attrs_then_send_it(delivery_method:, keep_signed_in:)
+    # refresh the sign-in attributes, then send it via email
+    def refresh_sign_in_attrs_then_send_it
       refresh_sign_in_attrs
-      HawthorneCore::Email::SendSignInCodeJob.perform_later(user_id:, keep_signed_in:) if (delivery_method == HawthorneCore::User::CODE_VIA_EMAIL)
-      HawthorneCore::Text::SendSignInCodeJob.perform_later(user_id:) if (delivery_method == HawthorneCore::User::CODE_VIA_PHONE)
+      HawthorneCore::Email::SendSignInCodeJob.perform_later(user_id:)
     end
 
     # ------------------------
@@ -102,21 +94,6 @@ module HawthorneCore::UserSite::SignInOut
         ).
         where("note->>'message_type' = ?", HawthorneCore::Services::MailerSendSvc::SIGN_IN_CODE).
         where("note->'personalization'->'data'->>'code' = ?", sign_in_code).
-        where('created_at >= ?', HawthorneCore::User::CODE_RECENTLY_SENT_IN_SECONDS.seconds.ago).
-        exists?
-    end
-
-    # determine if a text message, with this sign-in code, was recently sent
-    def sign_in_code_recently_sent_via_text_message?
-      HawthorneCore::UserAction.
-        where(
-          site_id:,
-          user_id:,
-          action: HawthorneCore::UserAction::Action::ACTIONS.fetch(:text_message_sent),
-          success: true
-        ).
-        where("note->>'message_type' = ?", HawthorneCore::Services::TwilioTextSvc::SIGN_IN_CODE).
-        where("note->>'message' LIKE ?", "%#{sign_in_code_formatted}%").
         where('created_at >= ?', HawthorneCore::User::CODE_RECENTLY_SENT_IN_SECONDS.seconds.ago).
         exists?
     end

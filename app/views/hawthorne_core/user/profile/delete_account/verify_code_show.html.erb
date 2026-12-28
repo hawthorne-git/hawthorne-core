@@ -1,7 +1,7 @@
 <%
   url = account_profile_delete_account_verify_code_path
 
-  title = 'Delete your account'
+  title = 'Delete Your Account'
 
   instruction_message = "<b>This action is permanent</b>. Your account will be permanently deleted and cannot be recovered.<br><br>Enter the code we sent to #{@email} to delete your account."
 
@@ -14,7 +14,7 @@
   <%= render HawthorneCore::Form::FormWrapperComponent.new(instruction_message:) do %>
     <%= form_with url: do |form| %>
       <%= render HawthorneCore::Form::Attr::CodeTextFieldComponent.new(form:) %>
-      <%= render HawthorneCore::Form::SubmitButtonComponent.new(form:, submit_button_text:) %>
+      <%= render HawthorneCore::Form::SubmitButtonComponent.new(form:, submit_button_text:, submitting_text: 'Verifying…') %>
     <% end %>
     <%= render HawthorneCore::Form::SupportMessageComponent.new(message:) %>
   <% end %>

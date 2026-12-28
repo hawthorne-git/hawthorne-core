@@ -3,7 +3,6 @@ class HawthorneCore::UserSite < ActiveRecordBaseApp
   include HawthorneCore::HasSiteId,
           HawthorneCore::UserSite::DeleteAccount,
           HawthorneCore::UserSite::Email,
-          HawthorneCore::UserSite::PhoneNumber,
           HawthorneCore::UserSite::SignInOut
 
   # -----------------------------------------------------------------------------

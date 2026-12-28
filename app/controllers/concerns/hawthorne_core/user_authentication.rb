@@ -28,7 +28,7 @@ module HawthorneCore::UserAuthentication
         keep_signed_in = HawthorneCore::UserSite.where(site_id: Site.this_site_id, user_id:).pick(:keep_signed_in)
         if keep_signed_in
           session[:user_id] = user_id
-          cookies[:user_session_token] = { value: cookies[:user_session_token], expires: 1.month.from_now, httponly: true, secure: Rails.env.production?, same_site: :lax }
+          set_user_session_cookie(token: cookies[:user_session_token])
           HawthorneCore::UserAction::Log.sign_in_via_cookie(user_id:, note: { user_session_token: cookies[:user_session_token] })
         end
       end

@@ -11,6 +11,11 @@ class HawthorneCore::UserSession < ActiveRecordBaseLog
 
   # -----------------------------------------------------------------------------
 
+  # how long a browser keeps its session (as a cookie), and so its user signed in, since they last signed in or came back
+  EXPIRES_IN = 90.days
+
+  # -----------------------------------------------------------------------------
+
   # creates a record ... using the request
   def self.create_record(user_id, request)
     create!(

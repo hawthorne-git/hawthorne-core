@@ -1,7 +1,7 @@
 <%
   url = account_profile_verify_email_code_path
 
-  title = 'Verify your email'
+  title = 'Verify Your Email'
 
   instruction_message = "Enter the code we sent to #{@new_email}"
 
@@ -14,7 +14,7 @@
   <%= render HawthorneCore::Form::FormWrapperComponent.new(instruction_message:) do %>
     <%= form_with url: do |form| %>
       <%= render HawthorneCore::Form::Attr::CodeTextFieldComponent.new(form:) %>
-      <%= render HawthorneCore::Form::SubmitButtonComponent.new(form:, submit_button_text:) %>
+      <%= render HawthorneCore::Form::SubmitButtonComponent.new(form:, submit_button_text:, submitting_text: 'Verifying…') %>
     <% end %>
     <%= render HawthorneCore::Form::SupportMessageComponent.new(message:) %>
   <% end %>

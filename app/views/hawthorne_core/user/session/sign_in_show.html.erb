@@ -1,21 +1,21 @@
 <%
   url = sign_in_path
 
-  title = 'Continue with email'
+  title = 'Sign In or Create an Account'
 
-  instruction_message = 'Enter your email. If you already have an account, we’ll sign you in. If not, we’ll create one for you.'
+  instruction_message = 'Enter your email and we’ll send you a 6-digit code. No&nbsp;password needed.'
 
   email_label = 'Email'
   email_value = 'charlieprezzano@gmail.com' if Rails.env.development?
 
-  submit_button_text = 'Send Code'
+  submit_button_text = 'Email Me a Code'
 %>
 
 <%= render TitleComponent.new(title:)  %>
 <%= render HawthorneCore::Form::FormWrapperComponent.new(instruction_message:) do %>
   <%= form_with url: do |form| %>
     <%= render HawthorneCore::Form::HiddenFieldComponent.new(form:, attribute: :keep_signed_in, value: 1, required: true) %>
-    <%= render HawthorneCore::Form::TextFieldComponent.new(form:, attribute: :email, label: email_label, value: email_value, required: true, maxlength: 320) %>
-    <%= render HawthorneCore::Form::SubmitButtonComponent.new(form:, submit_button_text:) %>
+    <%= render HawthorneCore::Form::TextFieldComponent.new(form:, attribute: :email, label: email_label, value: email_value, required: true, email: true) %>
+    <%= render HawthorneCore::Form::SubmitButtonComponent.new(form:, submit_button_text:, submitting_text: 'Sending…') %>
   <% end %>
 <% end %>

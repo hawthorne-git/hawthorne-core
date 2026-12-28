@@ -1,48 +1,54 @@
 <%
-  from_magic_link = params[:from_magic_link]
-  code_not_set = params[:code_not_set]
-  code_expired = params[:code_expired]
-  code_max_failed_attempts_reached = params[:code_max_failed_attempts_reached]
-  code_not_match = params[:code_not_match]
-
-  delivery_method_via_email = (@delivery_method == HawthorneCore::User::CODE_VIA_EMAIL)
-  delivery_method_via_phone = (@delivery_method == HawthorneCore::User::CODE_VIA_PHONE)
-
   url = verify_sign_in_code_path
 
-  title = 'Verify your sign-in code'
+  title = 'Check Your Email'
 
-  instruction_message = "Enter the 6-digit code we sent to #{@email}" if delivery_method_via_email
-  instruction_message = "Enter the 6-digit code we sent to #{HawthorneCore::Helpers::PhoneNumber.masked(phone_number: @phone_number)}" if delivery_method_via_phone
+  # a resent code keeps its original expiration, so how long it has isn't noted then
+  email = tag.strong(@email, class: 'font-semibold break-words')
+  instruction_message = "We sent a 6-digit code to #{email}. It expires in #{HawthorneCore::User::CODE_EXPIRATION_IN_MINUTES} minutes."
+  instruction_message = "#{tag.span('We sent the code again', role: 'status')} to #{email}." if @code_resent
 
   token_value = token = @token
 
-  delivery_method_value = delivery_method = @delivery_method
-
   keep_signed_in_value = keep_signed_in = @keep_signed_in
 
-  submit_button_text = 'Verify Code'
+  submit_button_text = 'Sign In'
 
-  resend_code_message = "Didn't get the code? #{link_to 'Resend it', resend_sign_in_code_path(token:, delivery_method:, keep_signed_in:), data: { turbo: :false }}"
-  send_code_via_email_message = "Send code by email instead? #{link_to 'Send email', resend_sign_in_code_via_email_path(token:, delivery_method:, keep_signed_in:), data: { turbo: :false }}"
-  send_code_via_phone_message = "Send code by text message instead? #{link_to 'Send text', resend_sign_in_code_via_text_path(token:, delivery_method:, keep_signed_in:), data: { turbo: :false }}"
-  start_over_message = "Need to change your email? #{link_to 'Start over', sign_in_path, data: { turbo: :false }}"
+  # a code isn't resent within seconds of the last one (see SendSignInCodeJob), so the link waits until it will be, with
+  # some room for the time the last email took to send (see the script below)
+  resend_wait_in_seconds = HawthorneCore::User::CODE_RECENTLY_SENT_IN_SECONDS + 10
+  resend_link = link_to('resend the code', resend_sign_in_code_path(token:, keep_signed_in:), data: { turbo: :false, resend_link: resend_wait_in_seconds })
+  resend_code_message = "Didn’t get it? Check your spam folder or #{resend_link}#{tag.span(hidden: true, data: { resend_wait: true })}"
+  start_over_message = "Wrong email? #{link_to 'Change it', sign_in_path, data: { turbo: :false }}"
 %>
 
 <%= render TitleComponent.new(title:) %>
 <%= render HawthorneCore::Form::FormWrapperComponent.new(instruction_message:) do %>
-  <%= render partial: '/hawthorne_core/user/verify_code_failed', locals: { code_not_set:, code_expired:, code_max_failed_attempts_reached:, code_not_match: } if from_magic_link %>
   <%= form_with url: do |form| %>
     <%= render HawthorneCore::Form::HiddenFieldComponent.new(form:, attribute: :token, value: token_value, required: true) %>
-    <%= render HawthorneCore::Form::HiddenFieldComponent.new(form:, attribute: :delivery_method, value: delivery_method_value, required: true) %>
     <%= render HawthorneCore::Form::HiddenFieldComponent.new(form:, attribute: :keep_signed_in, value: keep_signed_in_value) %>
     <%= render HawthorneCore::Form::Attr::CodeTextFieldComponent.new(form:) %>
-    <%= render HawthorneCore::Form::SubmitButtonComponent.new(form:, submit_button_text:) %>
+    <%= render HawthorneCore::Form::SubmitButtonComponent.new(form:, submit_button_text:, submitting_text: 'Signing In…') %>
   <% end %>
   <%= render HawthorneCore::Form::SupportMessageComponent.new(message: resend_code_message) %>
-  <%= render HawthorneCore::Form::SupportMessageComponent.new(message: send_code_via_email_message) if delivery_method_via_phone %>
-  <%= render HawthorneCore::Form::SupportMessageComponent.new(message: send_code_via_phone_message) if delivery_method_via_email && @phone_number.present? %>
-  <%= render HawthorneCore::Form::SupportMessageComponent.new(message: start_over_message) if delivery_method_via_email %>
+  <%= render HawthorneCore::Form::SupportMessageComponent.new(message: start_over_message) %>
 <% end %>
 
 <%= render '/hawthorne_core/user/verify_code_auto_submit_js' %>
+
+<script>
+  // the resend link: counts down in its place (ex: resend it in 30s), then shows it
+  (() => {
+    const link = document.querySelector('[data-resend-link]');
+    const wait = document.querySelector('[data-resend-wait]');
+    const readyAt = Date.now() + Number(link.dataset.resendLink) * 1000;
+    const countDown = () => {
+      const seconds = Math.ceil((readyAt - Date.now()) / 1000);
+      link.hidden = seconds > 0;
+      wait.hidden = seconds <= 0;
+      wait.textContent = `resend it in ${seconds}s`;
+      if (seconds > 0) setTimeout(countDown, 250);
+    };
+    countDown();
+  })();
+</script>

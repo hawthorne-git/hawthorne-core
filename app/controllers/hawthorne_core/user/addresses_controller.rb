@@ -24,13 +24,12 @@ class HawthorneCore::User::AddressesController < HawthorneCore::AccountApplicati
 
     code_alpha2 = params[:selected_country]&.strip&.upcase
 
-    # find the users name and phone number
-    name, phone_number = HawthorneCore::User.where(user_id:).pick(:name, :phone_number)
+    # find the users name
+    name = HawthorneCore::User.where(user_id:).pick(:name)
 
-    # set the address defaults ... add in the users name / phone number
+    # set the address defaults ... add in the users name
     @address = HawthorneCore::UserAddress.new
     @address.name = name
-    @address.phone_number = HawthorneCore::Helpers::PhoneNumber.us_format(phone_number:)
 
     # find the selected country (by the user)
     @selected_country = Country.ship_to_country_with_code_alpha2(code_alpha2:)

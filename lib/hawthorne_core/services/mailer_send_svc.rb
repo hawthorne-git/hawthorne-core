@@ -13,7 +13,6 @@ class HawthorneCore::Services::MailerSendSvc
   EMAIL_UPDATE_CODE_TEMPLATE = '3z0vklooo7xl7qrx'.freeze
 
   SIGN_IN_CODE = 'SIGN-IN CODE'.freeze
-  SIGN_IN_CODE_SUBJECT = 'Your sign-in link and code'.freeze
   SIGN_IN_CODE_TEMPLATE = '0r83ql3vnkmgzw1j'.freeze
 
   WELCOME_EMAIL = 'WELCOME EMAIL'.freeze
@@ -49,16 +48,15 @@ class HawthorneCore::Services::MailerSendSvc
 
   # ----------------------------------------------------------------
 
-  # send sign-in code
-  def self.send_sign_in_code(user_id:, user_token:, email:, first_name:, code:, code_formatted:, keep_signed_in:)
-    magic_link_url = HawthorneCore::AppConfig.site_base_url + '/verify-sign-in-code-via-magic-link?token=' + user_token + '&code=' + code.to_s + '&keep_signed_in=' + keep_signed_in.to_s
+  # send sign-in code ... its subject has the code, so it can be read from a notification
+  def self.send_sign_in_code(user_id:, email:, first_name:, code:, code_formatted:)
     send_email(
       message_type: SIGN_IN_CODE,
       user_id:,
       email:,
-      subject: SIGN_IN_CODE_SUBJECT,
+      subject: "#{code_formatted} is your #{Site.this_site_name} sign-in code",
       template_id: SIGN_IN_CODE_TEMPLATE,
-      personalization: sign_in_code_personalization(email:, first_name:, magic_link_url:, code:, code_formatted:)
+      personalization: sign_in_code_personalization(email:, first_name:, code:, code_formatted:)
     )
   end
 
@@ -104,12 +102,11 @@ class HawthorneCore::Services::MailerSendSvc
   def self.first_name_personalization(first_name:) = first_name.presence || 'there'
 
   # define the personalization data for sending a code email
-  def self.code_personalization(email:, first_name:, magic_link_url: nil, code:, code_formatted:)
+  def self.code_personalization(email:, first_name:, code:, code_formatted:)
     {
       email:,
       data: {
         first_name: first_name_personalization(first_name:),
-        magic_link_url:,
         code:,
         code_formatted:,
         from_tagline:
@@ -126,7 +123,7 @@ class HawthorneCore::Services::MailerSendSvc
   def self.email_update_code_personalization(email:, first_name:, code:, code_formatted:) = code_personalization(email:, first_name:, code:, code_formatted:)
 
   # define the personalization data for sending the sign-in code email
-  def self.sign_in_code_personalization(email:, first_name:, magic_link_url:, code:, code_formatted:) = code_personalization(email:, first_name:, magic_link_url:, code:, code_formatted:)
+  def self.sign_in_code_personalization(email:, first_name:, code:, code_formatted:) = code_personalization(email:, first_name:, code:, code_formatted:)
 
   # ----------------------
 

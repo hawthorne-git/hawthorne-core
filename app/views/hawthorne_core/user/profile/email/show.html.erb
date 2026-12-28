@@ -1,7 +1,7 @@
 <%
   url = account_profile_verify_email_path
 
-  title = 'Update email'
+  title = 'Update Email'
 
   current_email_label = 'Current email'
   current_email_value = @email
@@ -15,7 +15,7 @@
   <%= render HawthorneCore::Form::FormWrapperComponent.new do %>
     <%= form_with url: do |form| %>
       <%= render HawthorneCore::Form::TextFieldComponent.new(form:, attribute: :current_email, label: current_email_label, value: current_email_value, disabled: true) %>
-      <%= render HawthorneCore::Form::TextFieldComponent.new(form:, attribute: :email, label: email_label, required: true, maxlength: 320, autofocus: true) %>
+      <%= render HawthorneCore::Form::TextFieldComponent.new(form:, attribute: :email, label: email_label, required: true, autofocus: true, email: true) %>
       <%= render HawthorneCore::Form::SubmitButtonComponent.new(form:, submit_button_text:) %>
     <% end %>
   <% end %>

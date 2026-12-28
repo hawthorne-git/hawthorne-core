@@ -1,43 +1,38 @@
 <script>
 
-    // on page load, set submitting as false
-    let submitting = false
+    // registered once, as turbo runs this again each time it shows a page with a code field
+    if (!window.autoSubmitCodeReady) {
+        window.autoSubmitCodeReady = true
 
-    document.addEventListener('input', function (event) {
+        // on page load, set submitting as false
+        let submitting = false
 
-        // exit if the form is being submitted
-        if (submitting) return
+        document.addEventListener('input', function (event) {
 
-        // get the html form attribute with an input action - that triggers this event
-        // exit if the attribute is not the code field
-        const codeField = event.target
-        if (codeField.dataset.behavior !== 'auto-submit-6-digit') return
+            // exit if the form is being submitted
+            if (submitting) return
 
-        // remove all non-digit characters from the code field
-        codeField.value = codeField.value.replace(/\D/g, '')
+            // get the html form attribute with an input action - that triggers this event
+            // exit if the attribute is not the code field
+            const codeField = event.target
+            if (codeField.dataset.behavior !== 'auto-submit-6-digit') return
 
-        // exit if the code field does not equal 6 digits
-        if (codeField.value.length !== 6) return
+            // remove all non-digit characters from the code field
+            codeField.value = codeField.value.replace(/\D/g, '')
 
-        // set that we are submitting
-        submitting = true
+            // exit if the code field does not equal 6 digits
+            if (codeField.value.length !== 6) return
 
-        // find the submit button, then disable - avoid double submit / click
-        // set the button as enabled - avoid double click
-        const submitButton = codeField.form.querySelector('input[type="submit"], button[type="submit"]')
-        submitButton.disabled = true
+            // set that we are submitting
+            submitting = true
 
-        // submit the form
-        codeField.form.requestSubmit()
+            // submit the form with its button, which turbo disables (and changes the text of) until the form is submitted
+            codeField.form.requestSubmit(codeField.form.querySelector('input[type="submit"], button[type="submit"]'))
 
-    })
+        })
 
-    // on validation fail ...
-    // set submitting to be false, and enable the submit button
-    document.addEventListener("turbo:before-stream-render", () => {
-        submitting = false
-        const codeField = document.querySelector('[data-behavior="auto-submit-6-digit"]')
-        codeField.form.querySelector('input[type="submit"], button[type="submit"]').disabled = false
-    })
+        // once submitted (whether the code is right or wrong), set submitting to be false
+        document.addEventListener('turbo:submit-end', () => { submitting = false })
+    }
 
 </script>

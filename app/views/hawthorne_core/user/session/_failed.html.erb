@@ -1,3 +1,3 @@
-<% message = 'Your email doesn’t look valid. Please check for a typo and try again.' if local_assigns[:syntax_error] %>
+<% message = 'That email doesn’t look right. Please check it.' if local_assigns[:syntax_error] %>
 
 <%= render HawthorneCore::Form::ErrorMessageComponent.new(message:) %>

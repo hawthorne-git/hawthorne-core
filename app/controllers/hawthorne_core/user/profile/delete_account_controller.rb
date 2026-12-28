@@ -30,7 +30,7 @@ class HawthorneCore::User::Profile::DeleteAccountController < HawthorneCore::Acc
 
   # -----------------------------------------------------------------------------
 
-  # show the page for the user to verify their code, to update their phone number
+  # show the page for the user to verify their code, to delete their account
   def verify_code_show
 
     # find the users email
