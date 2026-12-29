@@ -1,68 +1,119 @@
-<%# one product at a time, its image on the left and its details on the right; the arrows move between them. the slides not
-    showing are inert (out of reach of the keyboard and screen readers) and invisible, but keep their place, so every slide
-    is the same size %>
+<%# one product at a time, its image on the left and its details on the right (below it on phones and tablets). the slides are side by
+    side, and swiped, at every size; the arrows move between them too, or the dots (touchscreens have just the dots). the slides not showing are
+    inert (out of reach of the keyboard and screen readers) %>
 <section class='featured-carousel' aria-roledescription='carousel' aria-label='<%= @placement.heading || "Featured #{@noun.pluralize}" %>' data-featured-carousel>
-  <% @featured.each_with_index do |(item, product), index| %>
-    <%
-      name = name_for(item, product)
-      description = description_for(item, product)
-      details = details_for(product)
-      image = product.main_image
-    %>
-    <article class='featured-carousel__slide' aria-roledescription='slide' aria-label='<%= index + 1 %> of <%= @featured.size %>'<%= ' inert' unless index.zero? %>>
-      <div class='featured-carousel__media'>
-        <%= link_to product_path(product), tabindex: -1, 'aria-hidden': true do %>
-          <%= render ImageComponent.new(image:, widths: [640, 960, 1280], sizes: '(max-width: 768px) 100vw, (max-width: 1660px) 54vw, 862px',
-                                        alt: image&.alt_text.presence || product.handle, loading: index.zero? ? 'eager' : 'lazy',
-                                        empty: tag.div('No image', class: 'product-card__no-image')) %>
-        <% end %>
-        <%# the arrows, on each slide's image: they wrap around, from the first slide to the last and back %>
-        <% if @featured.size > 1 %>
-          <button type='button' class='featured-carousel__arrow featured-carousel__arrow--prev' aria-label='Previous <%= @noun %>' data-featured-step='-1'>
-            <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
-              <path d='M12 5l-5 5 5 5' />
-            </svg>
-          </button>
-          <button type='button' class='featured-carousel__arrow featured-carousel__arrow--next' aria-label='Next <%= @noun %>' data-featured-step='1'>
-            <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
-              <path d='M8 5l5 5-5 5' />
-            </svg>
-          </button>
-        <% end %>
-      </div>
-      <div class='featured-carousel__body'>
-        <% if @placement.heading %>
-          <p class='featured-carousel__heading'><%= @placement.heading %></p>
-        <% end %>
-        <div class='featured-carousel__details'>
-          <h2 class='featured-carousel__name'><%= link_to name, product_path(product) %></h2>
-          <% if description.present? %>
-            <p class='featured-carousel__description'><%= description %></p>
-          <% end %>
-          <% if details %>
-            <p class='featured-carousel__size'><%= details %></p>
-          <% end %>
-        </div>
-        <%= link_to "View #{@noun.titleize}", product_path(product), class: 'featured-carousel__view', 'aria-label': "View #{@noun.titleize}: #{name}" %>
-      </div>
-    </article>
+  <%# the arrows, on the image's edges, staying put as the slides move: they wrap around, from the first slide to the last and back %>
+  <% if @featured.size > 1 %>
+    <button type='button' class='featured-carousel__arrow featured-carousel__arrow--prev' aria-label='Previous <%= @noun %>' data-featured-step='-1'>
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+        <path d='M12 5l-5 5 5 5' />
+      </svg>
+    </button>
+    <button type='button' class='featured-carousel__arrow featured-carousel__arrow--next' aria-label='Next <%= @noun %>' data-featured-step='1'>
+      <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+        <path d='M8 5l5 5-5 5' />
+      </svg>
+    </button>
   <% end %>
 
+  <div class='featured-carousel__slides' data-featured-slides>
+    <% @featured.each_with_index do |(item, product), index| %>
+      <%
+        name = name_for(item, product)
+        description = description_for(item, product)
+        details = details_for(product)
+        image = product.main_image
+      %>
+      <article class='featured-carousel__slide' aria-roledescription='slide' aria-label='<%= index + 1 %> of <%= @featured.size %>'<%= ' inert' unless index.zero? %>>
+        <div class='featured-carousel__media'>
+          <%= link_to product_path(product), tabindex: -1, 'aria-hidden': true do %>
+            <%= render ImageComponent.new(image:, widths: [640, 960, 1280], sizes: '(max-width: 1023px) 100vw, (max-width: 1660px) 54vw, 862px',
+                                          alt: image&.alt_text.presence || product.handle, loading: index.zero? ? 'eager' : 'lazy',
+                                          empty: tag.div('No image', class: 'product-card__no-image')) %>
+          <% end %>
+        </div>
+        <div class='featured-carousel__body'>
+          <% if @placement.heading %>
+            <p class='featured-carousel__heading'><%= @placement.heading %></p>
+          <% end %>
+          <div class='featured-carousel__details'>
+            <h2 class='featured-carousel__name'><%= link_to name, product_path(product) %></h2>
+            <% if description.present? %>
+              <p class='featured-carousel__description'><%= description %></p>
+            <% end %>
+            <% if details %>
+              <p class='featured-carousel__size'><%= details %></p>
+            <% end %>
+          </div>
+          <%= link_to "View #{@noun.titleize}", product_path(product), class: 'featured-carousel__view', 'aria-label': "View #{@noun.titleize}: #{name}" %>
+        </div>
+      </article>
+    <% end %>
+  </div>
+
   <% if @featured.size > 1 %>
+    <%# on phones, tablets and touchscreens: which slide is showing, below its image or over its bottom %>
+    <div class='featured-carousel__dots'>
+      <div class='featured-carousel__dots-row'>
+        <% @featured.each_index do |index| %>
+          <button type='button' class='featured-carousel__dot' aria-label='Show <%= @noun %> <%= index + 1 %> of <%= @featured.size %>'<%= " aria-current='true'".html_safe if index.zero? %> data-featured-dot='<%= index %>'></button>
+        <% end %>
+      </div>
+    </div>
+
     <script>
-      // the arrows show the previous / next slide, wrapping around at either end, and hide (make inert) the rest. the
-      // arrow clicked is hidden with its slide, so focus moves to the same one on the slide shown
       document.querySelectorAll('[data-featured-carousel]').forEach((carousel) => {
-        const slides = [...carousel.querySelectorAll('.featured-carousel__slide')];
+        const track = carousel.querySelector('[data-featured-slides]');
+        const slides = [...track.children];
+        const dots = [...carousel.querySelectorAll('[data-featured-dot]')];
         let current = 0;
+        let goal = null; // the slide an arrow or dot is scrolling to
+        let settled;
+
+        const markDot = () => {
+          dots.forEach((dot, i) => { i === current ? dot.setAttribute('aria-current', 'true') : dot.removeAttribute('aria-current'); });
+        };
+
+        // shows the current slide and hides (makes inert) the rest. the ones beside it load their images, ready to swipe to
+        const show = () => {
+          slides.forEach((slide, i) => {
+            slide.inert = i !== current;
+            const image = slide.querySelector('img');
+            if (image && Math.abs(i - current) <= 1) image.loading = 'eager';
+          });
+          markDot();
+        };
+
+        // the arrows scroll to the previous / next slide, wrapping around at either end, and a dot to its own. an arrow
+        // clicked again before the scroll ends goes on from the slide it was heading to
         carousel.addEventListener('click', (event) => {
           const arrow = event.target.closest('[data-featured-step]');
-          if (!arrow) return;
-          const step = arrow.dataset.featuredStep;
-          current = (current + Number(step) + slides.length) % slides.length;
-          slides.forEach((slide, i) => { slide.inert = i !== current; });
-          slides[current].querySelector(`[data-featured-step='${step}']`).focus();
+          const dot = event.target.closest('[data-featured-dot]');
+          if (!arrow && !dot) return;
+          goal = arrow ? ((goal ?? current) + Number(arrow.dataset.featuredStep) + slides.length) % slides.length : Number(dot.dataset.featuredDot);
+          track.scrollTo({ left: goal * track.clientWidth });
         });
+
+        // however it's scrolled, the dots keep up, and the slide is shown once it stops
+        track.addEventListener('scroll', () => {
+          current = Math.min(Math.max(Math.round(track.scrollLeft / track.clientWidth), 0), slides.length - 1);
+          markDot();
+          clearTimeout(settled);
+          settled = setTimeout(() => {
+            goal = null;
+            show();
+          }, 100);
+        }, { passive: true });
+
+        // stays on the same slide when the width changes (ex: a phone is turned)
+        let width = track.clientWidth;
+        new ResizeObserver(() => {
+          if (track.clientWidth === width) return;
+          width = track.clientWidth;
+          track.scrollTo({ left: current * width, behavior: 'instant' });
+        }).observe(track);
+
+        show();
       });
     </script>
   <% end %>
