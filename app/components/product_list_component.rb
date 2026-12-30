@@ -18,13 +18,11 @@ class ProductListComponent < ViewComponent::Base
   # (ex: 'Show more kits' for "Show more kits (24 of 99)"); nil for Load more
   # details: a card's line below its name, given its product (ex: ->(kit) { 'Lap & Throw · 60″ × 72″' }); nil, or
   # returning nil, for none
-  # photos: whether a card with more than one photo (its main, then additional images) has arrows on hover to flip
-  # through them
-  # heart: whether a card has a heart below its photo, to save it (it toggles, but isn't saved anywhere yet)
+  # heart: whether a card has a heart on its photo, to save it (it toggles, but isn't saved anywhere yet)
   # cart_button: whether the card's quick view opens from a cart button (add to cart from the quick view) rather than
   # the plus
   def initialize(products:, logged_in:, more_path: nil, total: nil, noun: 'products', more_text: nil, details: nil,
-                 photos: false, heart: false, cart_button: false)
+                 heart: false, cart_button: false)
     @products = products
     @logged_in = logged_in
     @more_path = more_path
@@ -32,7 +30,6 @@ class ProductListComponent < ViewComponent::Base
     @noun = noun
     @more_text = more_text if total
     @details = details
-    @photos = photos
     @heart = heart
     @cart_button = cart_button
   end
@@ -46,16 +43,10 @@ class ProductListComponent < ViewComponent::Base
   def shopper_price(product) = product.price_for_shopper(logged_in: @logged_in, hawthorne:)
 
   # a product's main image, sized for its card ("No image" when it has none)
-  def image_for(product, image = product.main_image)
+  def image_for(product)
+    image = product.main_image
     render ImageComponent.new(image:, widths: IMAGE_WIDTHS, sizes: IMAGE_SIZES, alt: image&.alt_text.presence || product.handle,
                               empty: tag.div('No image', class: 'product-card__no-image'))
-  end
-
-  # the photos a card flips through with its arrows: its main image, then its additional images (just the main one
-  # without photos)
-  def photos_for(product)
-    return [product.main_image] unless @photos
-    [product.main_image, *product.additional_images].compact.presence || [nil]
   end
 
   def product_path(product) = helpers.product_path(slug: product.url_slug)

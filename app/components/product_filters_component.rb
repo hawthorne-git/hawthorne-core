@@ -92,7 +92,8 @@ class ProductFiltersComponent < ViewComponent::Base
     @filter.keyword_groups.map { |word, related| ["“#{word}”", ("Also matches: #{related.join(', ')}" if related.any?)] }
   end
 
-  # the selected filters, each with this listing's url without it, for the row of selected filters (see selected_row):
+  # the selected filters, each with this listing's url without it, for the row of selected filters (see selected_row) and
+  # the filter button's count:
   # [label, path]
   def selected_filters
     selected = []

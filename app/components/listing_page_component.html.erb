@@ -20,7 +20,7 @@
     <% else %>
       <%= render ProductListComponent.new(products: @products, logged_in: @logged_in, more_path: @more_path,
                                           total: @filter.products.size, noun: nouns, more_text: "Show more #{nouns}",
-                                          details: @details, photos: true, heart: true, cart_button: true) %>
+                                          details: @details, heart: true, cart_button: true) %>
     <% end %>
   </div>
 </div>

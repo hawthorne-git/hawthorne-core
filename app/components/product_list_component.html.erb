@@ -6,38 +6,27 @@
       <%
         regular = regular_price(product)
         shopper = shopper_price(product)
-        photos = photos_for(product)
       %>
       <li class='product-card'>
         <div class='product-card__media'>
-          <% if photos.one? %>
-            <%= link_to image_for(product, photos.first), product_path(product), class: 'product-card__image-link', tabindex: -1, 'aria-hidden': true %>
-          <% else %>
-            <%# its photos, one showing at a time; the arrows on hover flip through them (see the script below), with no
-                previous arrow on the first photo and no next arrow on the last %>
-            <%= link_to product_path(product), class: 'product-card__image-link', tabindex: -1, 'aria-hidden': true do %>
-              <% photos.each_with_index do |photo, index| %>
-                <span class='product-card__photo' data-card-photo<%= ' hidden' unless index.zero? %>><%= image_for(product, photo) %></span>
-              <% end %>
-            <% end %>
-            <button type='button' class='product-card__photo-arrow product-card__photo-arrow--prev' aria-label='Previous photo: <%= product.handle %>' data-card-photo-step='-1' hidden>
-              <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
-                <path d='M12 5l-5 5 5 5' />
-              </svg>
-            </button>
-            <button type='button' class='product-card__photo-arrow product-card__photo-arrow--next' aria-label='Next photo: <%= product.handle %>' data-card-photo-step='1'>
-              <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
-                <path d='M8 5l5 5-5 5' />
+          <%= link_to image_for(product), product_path(product), class: 'product-card__image-link', tabindex: -1, 'aria-hidden': true %>
+          <% if @heart %>
+            <%# the header's heart (from Lucide, lucide.dev), with lines as thick as its at this smaller size. toggles on a
+                click (see the script below); not saved anywhere yet %>
+            <button type='button' class='product-card__heart' aria-label='Save <%= product.handle %>' aria-pressed='false' data-card-heart>
+              <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+                <path d='M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5' />
               </svg>
             </button>
           <% end %>
           <% if @cart_button %>
-            <%# a bag with a plus: the quick view it opens is where the product is added to the cart %>
+            <%# the header's bag (from Lucide), as the heart above it: the quick view it opens is where the product is added to
+                the cart %>
             <button type='button' class='product-card__quick-view product-card__quick-view--cart' commandfor='<%= quick_view_id(product) %>' command='show-modal' aria-haspopup='dialog' aria-label='Add to cart: <%= product.handle %>'>
-              <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
-                <path d='M5.5 8h13l-1 12h-11z' />
-                <path d='M9 8V6.5a3 3 0 0 1 6 0V8' />
-                <path d='M12 11.5v5M9.5 14h5' />
+              <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+                <path d='M16 10a4 4 0 0 1-8 0' />
+                <path d='M3.103 6.034h17.794' />
+                <path d='M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z' />
               </svg>
             </button>
           <% else %>
@@ -63,14 +52,6 @@
           </div>
           <% if (details = details_for(product)) %>
             <p class='product-card__details'><%= details %></p>
-          <% end %>
-          <% if @heart %>
-            <%# toggles on a click (see the script below); not saved anywhere yet %>
-            <button type='button' class='product-card__heart' aria-label='Save <%= product.handle %>' aria-pressed='false' data-card-heart>
-              <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.75' stroke-linejoin='round' aria-hidden='true'>
-                <path d='M12 20s-7.5-4.6-7.5-10.2A4.1 4.1 0 0 1 12 7.4a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z' />
-              </svg>
-            </button>
           <% end %>
         </div>
 
@@ -132,23 +113,6 @@
             dialog.innerHTML = "<p class='quick-view__status'>This product couldn't be loaded. Close and try again.</p>";
           });
       };
-
-      // a card's photo arrows show its previous / next photo, the previous arrow hidden on the first photo and the next on
-      // the last (focus moves to the other arrow when the clicked one hides)
-      document.addEventListener('click', (event) => {
-        const arrow = event.target.closest('.product-list__grid [data-card-photo-step]');
-        if (!arrow) return;
-        const photos = [...arrow.closest('.product-card__media').querySelectorAll('[data-card-photo]')];
-        const current = photos.findIndex((photo) => !photo.hidden);
-        const next = Math.min(Math.max(current + Number(arrow.dataset.cardPhotoStep), 0), photos.length - 1);
-        photos.forEach((photo, i) => { photo.hidden = i !== next; });
-        const media = arrow.closest('.product-card__media');
-        const prev = media.querySelector('[data-card-photo-step="-1"]');
-        const forward = media.querySelector('[data-card-photo-step="1"]');
-        prev.hidden = next === 0;
-        forward.hidden = next === photos.length - 1;
-        if (arrow.hidden) (arrow === prev ? forward : prev).focus();
-      });
 
       // a card's heart: saved / not saved (not saved anywhere yet)
       document.addEventListener('click', (event) => {

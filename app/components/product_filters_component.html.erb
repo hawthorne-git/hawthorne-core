@@ -53,13 +53,18 @@
   <% end %>
   <%= hidden_fields(:search, :keywords, :sku) %>
   <div class='product-filters__left'>
-    <button type='button' class='product-filters__chip' commandfor='filter-drawer' command='show-modal'>
+    <%# on phones and tablets it's the only filter in the bar (the drawer has them all), so there it has how many are selected %>
+    <% selected_count = selected_filters.size %>
+    <button type='button' class='product-filters__chip<%= ' product-filters__chip--filtered' if selected_count.positive? %>' commandfor='filter-drawer' command='show-modal'>
       <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' aria-hidden='true'>
         <path d='M3 6h9M15 6h2M3 14h2M8 14h9' />
         <circle cx='13.5' cy='6' r='1.5' />
         <circle cx='6.5' cy='14' r='1.5' />
       </svg>
       Filter
+      <% if selected_count.positive? %>
+        <span class='product-filters__selected-count'>(<%= selected_count %>)</span>
+      <% end %>
     </button>
 
     <% if @filter.quilt_size_filter? %>
