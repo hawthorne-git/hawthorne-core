@@ -16,11 +16,11 @@ class ProductListComponent < ViewComponent::Base
   # noun: what the products are called in that line (ex: threads)
   # more_text: the Load more link's text, given with total to count the products in it in place of the Showing line
   # (ex: 'Show more kits' for "Show more kits (24 of 99)"); nil for Load more
-  # details: a card's line below its name, given its product (ex: ->(kit) { 'Lap & Throw · 60″ × 72″' }); nil, or
+  # details: a card's line below its name, given its product (ex: ->(kit) { 'Quilt Size · 60″ × 72″' }); nil, or
   # returning nil, for none
   # heart: whether a card has a heart on its photo, to save it (it toggles, but isn't saved anywhere yet)
   # cart_button: whether the card's quick view opens from a cart button (add to cart from the quick view) rather than
-  # the plus
+  # the plus; on phones and touchscreens it's beside the name rather than on the photo
   def initialize(products:, logged_in:, more_path: nil, total: nil, noun: 'products', more_text: nil, details: nil,
                  heart: false, cart_button: false)
     @products = products

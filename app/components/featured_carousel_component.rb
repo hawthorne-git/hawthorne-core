@@ -6,7 +6,7 @@ class FeaturedCarouselComponent < ViewComponent::Base
   # placement: the FeaturedPlacement, whose heading goes above each product's name
   # featured: its items showing now, each with its product, in order: [[item, product]]; preload the products' images
   # noun: what one of the products is called (ex: 'kit' for "View Kit")
-  # details: a product's line below its description, given the product (ex: ->(kit) { 'Lap & Throw · 60″ × 72″' }); nil,
+  # details: a product's line below its description, given the product (ex: ->(kit) { 'Quilt Size · 60″ × 72″' }); nil,
   # or returning nil, for none
   def initialize(placement:, featured:, noun:, details: nil)
     @placement = placement
