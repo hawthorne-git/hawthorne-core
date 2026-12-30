@@ -4,19 +4,23 @@
     <% unless @filter.default_sort? %>
       <input type='hidden' name='sort' value='<%= @filter.sort %>'>
     <% end %>
-    <svg class='product-search__icon' xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' aria-hidden='true'>
-      <circle cx='9' cy='9' r='5.5' />
-      <path d='M13 13l4 4' />
-    </svg>
+    <%# its icons are from Lucide (lucide.dev), as the site header's are. the mic's lines are as thick as theirs at this smaller size; the search
+        button's are bolder, to stand out on its color %>
     <input type='search' name='q' value='<%= @filter.search %>' class='product-search__input' aria-label='Search' placeholder='<%= @search_placeholder %>' autocomplete='off' maxlength='<%= ProductSearch::MAX_LENGTH %>'>
     <%# voice search: shown only in browsers that can turn speech into text (see the script below) %>
     <button type='button' class='product-search__voice' aria-label='Search by voice' aria-pressed='false' title='Search by voice' data-search-voice hidden>
-      <svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
-        <rect x='7' y='2.5' width='6' height='10' rx='3' />
-        <path d='M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v2.5' />
+      <svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+        <path d='M12 19v3' />
+        <path d='M19 10v2a7 7 0 0 1-14 0v-2' />
+        <rect x='9' y='2' width='6' height='13' rx='3' />
       </svg>
     </button>
-    <button type='submit' class='product-search__button'>Search</button>
+    <button type='submit' class='product-search__button' aria-label='Search'>
+      <svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+        <path d='m21 21-4.34-4.34' />
+        <circle cx='11' cy='11' r='8' />
+      </svg>
+    </button>
   <% end %>
   <% if @filter.searched? %>
     <p class='product-search__summary'>
@@ -634,7 +638,7 @@
   //   tapping the mic listens, writing what's heard into the search box as it's said, then searches (with voice=1, so
   //   the search is saved as spoken) once the shopper pauses for a second; tapping it again stops listening
   // - an option's detail (ex: a package's length) that wraps to the next line drops its dot
-  // - a search submits once: its buttons are disabled (the search button reads "Searching…") until the results load,
+  // - a search submits once: its buttons are disabled (the search button's icon turns into a spinner) until the results load,
   //   since Claude takes a second or two to answer and shoppers click again (often search, after a voice search)
   // - filters, sorts and clear links update the listing's [data-product-listing] element in place, without reloading
   //   the page (see showListing)
@@ -885,7 +889,7 @@
       }
       event.target.dataset.searching = 'true';
       event.target.querySelectorAll('button').forEach((button) => { button.disabled = true; });
-      event.target.querySelector('.product-search__button').textContent = 'Searching…';
+      event.target.querySelector('.product-search__button').setAttribute('aria-label', 'Searching…');
     });
 
     // a detail after an option's name (ex: a package's length) that has wrapped to the next line starts it without its
@@ -913,7 +917,7 @@
       document.querySelectorAll('.product-search[data-searching]').forEach((form) => {
         delete form.dataset.searching;
         form.querySelectorAll('button').forEach((button) => { button.disabled = false; });
-        form.querySelector('.product-search__button').textContent = 'Search';
+        form.querySelector('.product-search__button').setAttribute('aria-label', 'Search');
       });
     });
 
